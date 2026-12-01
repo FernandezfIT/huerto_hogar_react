@@ -1,48 +1,38 @@
-import { Alert, Card, Col, Row } from "react-bootstrap";
+import { Card, Col, Row } from 'react-bootstrap'
+import { useAuth } from '../hooks/useAuth'
 
 function ProfilePage() {
-    return (
-        <section className="py-4">
-            <h1 className="h3 mb-4">Mi Perfil</h1>
+  const { user, status } = useAuth()
 
-            <Alert variant="info">
-                Estamos terminando tu área personal: por ahora ves datos de ejemplo. Pronto podrás
-                guardar tu información.
-            </Alert>
+  return (
+    <section className="py-4">
+      <h1 className="h3 mb-4">Mi perfil</h1>
 
-            <Row className="g-4">
-                <Col xs={12} lg={6}>
-                    <Card className="h-100 shadow-sm" >
-                        <Card.Body>
-                            <h2 className="h5">Datos del cliente</h2>
-                            <p className="mb-1">
-                                <strong>Nombre:</strong> Cliente Demo
-                            </p>
-                            <p className="mb-1">
-                                <strong>Correo:</strong> cliente@correo.cl
-                            </p>
-                            <p className="mb-0">
-                                <strong>Teléfono:</strong> +56 9 1234 5678
-                            </p>
-                        </Card.Body>
-                    </Card>
-                </Col>
-
-                <Col xs={12} lg={6}>
-                    <Card className="h-100 shadow-sm">
-                        <Card.Body>
-                            <h2 className="h5">Preferencias</h2>
-                            <ul className="mb-0">
-                                <li>Productos frescos de temporada.</li>
-                                <li>Entrega a domicilio en tu comuna.</li>
-                                <li>Compras rápidas desde catálogo.</li>
-                            </ul>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
-        </section>
-    )
+      <Row className="g-4">
+        <Col xs={12} lg={6}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <h2 className="h5">Identidad</h2>
+              {status === 'authenticated' && user ? (
+                <>
+                  <p className="mb-1">
+                    <strong>Usuario:</strong> {user.username}
+                  </p>
+                  <p className="mb-0">
+                    <strong>Rol:</strong> {user.rol}
+                  </p>
+                </>
+              ) : (
+                <p className="mb-0 text-muted">
+                  No hay sesion activa. Inicia sesion para ver tu identidad.
+                </p>
+              )}
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+    </section>
+  )
 }
 
 export default ProfilePage

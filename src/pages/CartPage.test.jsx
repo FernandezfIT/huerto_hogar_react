@@ -5,6 +5,7 @@
   localStorage, que es de donde el provider lee el carrito al montar.
 */
 
+import { MemoryRouter } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -12,13 +13,16 @@ import { CartProvider } from '../context/CartProvider'
 import { conCarrito, manzana, naranja, seedCart } from '../test/cartFixtures'
 import CartPage from './CartPage'
 
-const wrapper = ({ children }) => <CartProvider>{children}</CartProvider>
+const wrapper = ({ children }) => (
+  <MemoryRouter>
+    <CartProvider>{children}</CartProvider>
+  </MemoryRouter>
+)
 
 function renderPage() {
-  const onNavigate = vi.fn()
-  render(<CartPage onNavigate={onNavigate} />, { wrapper })
+  render(<CartPage />, { wrapper })
 
-  return { onNavigate }
+  return {}
 }
 
 beforeEach(() => {
@@ -44,13 +48,11 @@ describe('con el carrito vacío', () => {
     expect(screen.queryByRole('button', { name: /ir al checkout/i })).not.toBeInTheDocument()
   })
 
-  test('invita a volver al catálogo', async () => {
+  test('invita a volver al catalogo', async () => {
     const user = userEvent.setup()
-    const { onNavigate } = renderPage()
+    renderPage()
 
-    await user.click(screen.getByRole('button', { name: /ver productos/i }))
-
-    expect(onNavigate).toHaveBeenCalledWith('catalogo')
+    expect(screen.getByRole('link', { name: /ver productos/i })).toHaveAttribute('href', '/catalogo')
   })
 })
 
@@ -70,25 +72,13 @@ describe('con productos en el carrito', () => {
     renderPage()
 
     // 1200 sin oferta + 800 en oferta
-    expect(screen.getByText(/total a pagar/i)).toHaveTextContent('$2.000')
+    expect(screen.getByText(/total orientativo/i)).toHaveTextContent('$2.000')
   })
 
-  test('el botón de checkout lleva al paso siguiente', async () => {
-    const user = userEvent.setup()
-    const { onNavigate } = renderPage()
+  test('muestra aviso de compra no implementada', () => {
+    renderPage()
 
-    await user.click(screen.getByRole('button', { name: /ir al checkout/i }))
-
-    expect(onNavigate).toHaveBeenCalledWith('checkout')
-  })
-
-  test('el botón de seguir comprando vuelve al catálogo', async () => {
-    const user = userEvent.setup()
-    const { onNavigate } = renderPage()
-
-    await user.click(screen.getByRole('button', { name: /seguir comprando/i }))
-
-    expect(onNavigate).toHaveBeenCalledWith('catalogo')
+    expect(screen.getByText(/compra no implementada en esta entrega/i)).toBeInTheDocument()
   })
 
   test('permite vaciar el carrito', async () => {

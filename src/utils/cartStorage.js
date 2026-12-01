@@ -12,6 +12,29 @@ const STORAGE_KEY = 'huerto-hogar-cart'
   de datos, así que se devuelve siempre un array usable y nunca se propaga
   el error: un refresh nunca debe romper la app.
 */
+export function isValidCartItem(item) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) {
+    return false
+  }
+
+  if (typeof item.id !== 'string' || item.id.trim() === '') {
+    return false
+  }
+
+  if (!Number.isInteger(item.cantidad) || item.cantidad <= 0) {
+    return false
+  }
+
+  // Stock, cuando exista, debe ser un entero no negativo.
+  if (item.stock !== undefined && item.stock !== null) {
+    if (!Number.isInteger(item.stock) || item.stock < 0) {
+      return false
+    }
+  }
+
+  return true
+}
+
 export function loadCart() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -22,7 +45,12 @@ export function loadCart() {
 
     const parsed = JSON.parse(raw)
 
-    return Array.isArray(parsed) ? parsed : []
+    if (!Array.isArray(parsed)) {
+      return []
+    }
+
+    // Se descartan lineas invalidas en lugar de romper el render.
+    return parsed.filter(isValidCartItem)
   } catch {
     return []
   }
