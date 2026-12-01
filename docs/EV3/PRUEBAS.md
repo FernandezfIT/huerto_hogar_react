@@ -1,106 +1,53 @@
-# EV3 — pruebas prioritarias y aceptación
+# EV3 — pruebas y aceptación v2, 01/12/2026
 
-> **Cierre interno: 25/11/2026.** Completar la verificación antes del cierre; objetivo de primera ejecución integrada: 24/11. Fecha docente por confirmar.
+[Contrato](CONTRATOS.md) y [resultados vigentes del carrito](CARRITO-RESULTADOS.md): **383/383 frontend, 33 archivos; 61 sin BD + 47 IT = 108 backend**, sin fallos/errores/omitidas. Build375 y lint correctos. Fuente final validada en corrida4; corridas2/3 también completas, con ampliaciones posteriores de controles/UI. No sumar repeticiones.
 
-## 1. Política
+Cortes anteriores: [App sin carrito](APP-REAL-RESULTADOS.md), [UI unitaria](CONSUMIDORES-UI-RESULTADOS.md) y C0–C4. Sus cifras/pending describen esos cortes, no el actual.
 
-- Planificar un máximo de **15 tests nuevos prioritarios**, no 15 archivos ni reemplazar toda la suite anterior por 15.
-- Antes de crear uno, buscar cobertura equivalente existente. Si ya cubre exactamente el objetivo, adaptarlo/reutilizarlo y registrar su ruta; no duplicarlo para llegar a una cifra.
-- Los quince casos de la tabla son el inventario de aceptación. Algunos podrán estar cubiertos por tests existentes: no es obligatorio agregar quince definiciones si ya hay cobertura.
-- No borrar tests útiles, omitir suites o relajar expectativas para aparentar éxito. Si cambió el alcance de checkout/registro, actualizar expectativas de navegación justificadamente; no construir pedidos para satisfacer el alcance antiguo.
-- Un mock permite probar UI, no acreditar persistencia MySQL, firma JWT o autorización real.
-- Esta selección prioriza riesgos; no equivale a una auditoría exhaustiva de seguridad ni fija un porcentaje de cobertura académico.
+## Política
 
-## 2. Quince casos concretos
+Felipe sustituyó el límite antiguo de quince pruebas por las **pruebas críticas del alcance actualizado**. Mantener regresión y distinguir mocks, HTTP aislado y aplicación/BD/browser reales. Sin cobertura porcentual exigida o acreditada. No borrar, saltar o agrupar casos para aparentar cifras.
 
-Los identificadores T01–T15 se usan en las rutas y PR. Cada fila requiere un resultado observable, no solo confirmar llamadas a una función.
+## Controles observados y pendientes
 
-| ID | Preparación y acción | Resultado exigido | Responsable / nivel |
-|---|---|---|---|
-| T01 | MySQLtest migrado; consultar GETproductos con un producto conocido | ID/precio/oferta de BD correctos, respuesta200 sin fallbackJS | A / integración BD+HTTP |
-| T02 | Simular fallo de GET al cargar catálogo | Error visible, no productos ficticios ni mensaje de catálogo vacío | A / React+HTTP controlado |
-| T03 | Agregar dos veces FR001 con stock suficiente | Una fila, cantidad2 y total correcto usando oferta si corresponde | B / reducer o componente |
-| T04 | Producto con stock1; intentar segundo incremento | Cantidad permanece1 | B / reducer o componente |
-| T05 | Guardar carrito, desmontar y montar de nuevo con mismo storage | Ítems/cantidades restaurados | B / React+localStorage |
-| T06 | CuentaAdmin en MySQLtest y credenciales válidas; POSTlogin |200, JWT verificable y rolADMIN desdeBD | C / BD+encoder/decoder reales |
-| T07 | CuentaCliente en MySQLtest y credenciales válidas; POSTlogin |200, JWT verificable y rolCLIENTE desdeBD | C / BD+encoder/decoder reales |
-| T08 | Contraseña incorrecta en POSTlogin |401, sin accessToken ni hash | C / seguridad+HTTP |
-| T09 | JWT válido deCliente en GETusuarios/me |200 con identidad del principal validado, no elegida porReact | C / decoder real+HTTP |
-| T10 | Alterar JWT y llamar /me |401, sin identidad protegida | C / decoder real |
-| T11 | JWT firmado con exp anterior a la tolerancia configurada; llamar /me |401 por expiración | C / decoder real |
-| T12 | Llamar /me sin Authorization |401JSON, sin redirectHTML | C / seguridad+HTTP |
-| T13 | Cliente llama GETusuarios aunque fuerce la ruta |403, sin lista ni hashes | C / autorización de servidor |
-| T14 | Admin llama GETusuarios |200 array soloid/username/rol, sin passwords/hashes | C / BD+seguridad+HTTP |
-| T15 | Autenticar UI, hacer logout e intentar petición protegida |Token/identidad eliminados; no se envíaBearer antiguo; vuelve a login | B / React+cliente compartido |
+| Control | Evidencia |
+|---|---|
+| Catálogo/T01 | GET Spring/MySQL y App por Vite; producto/precio/oferta/categoría, migración/validate/reinicio. Catálogo no se reemplaza por fallback. |
+| HTTP común/C0–C4 | Cookie/CSRF/protocolo/401/403/red/cancelación/generación/authbusy y ausencia de retry. Mocks JS y fixtures HTTP aislados no equivalen a BD. |
+| Carrito CRUD | 15 CarritoMySqlIT reales + App nativa: consulta sin crear filas, POST suma, PUT absoluto, DELETE idempotente, recarga/relogin/reinicio Spring. |
+| Ownership | Dos clientes y Admin separados; Vendedor/guest rechazados, campos ajenos del body rechazados y query no cambia dueño. |
+| Stock/importes | Servidor calcula precio/oferta/subtotal/total;409 sin estado parcial. GET con stock reducido conserva cantidades/advierte; sin reserva/descuento. |
+| Concurrencia | Ocho POST del mismo producto y seis alternados al primer carrito; todos200, sumas correctas, un carrito y líneas sin duplicados. No prueba de carga. |
+| JWT/CSRF | Tres roles, BD/hash/decoder reales, claims/expiración, cuenta activa/rol actual, mutaciones con/sin/malCSRF. Fixtures C0/C2 conservados. |
+| UI y respuesta incierta | 9 cartService +9 RemoteCartProvider; bloqueo/mutex/no optimismo, fallo parcial de vaciado, snapshot por cuenta. App: POST realmente procesado con entrega fallada por CDP, GET recupera sin POST duplicado. |
+| Auth/órdenes | App recarga identidad, roles, renovación, logout incierto recuperado, órdenes DEMO/950/404;503 inyectado no se afirma caída real DB. |
+| Swagger | Admin-only spec/assets/UI,13paths/14ops, referencias resueltas; GETcarrito Try it out real200, gates previos CSRF renovaciones intactos. |
+| Conservación | Fixtures sólo por sus IDs, guardas comparan cuentas/hashes/catálogo/órdenes/carritos previos/historial1–4/secretos; única adición V5. |
+| Entrega colectiva | **Pendiente** aceptación, instalación por otro integrante, documentos/plantillas finales y defensa15+5. No afirmar cierre por suites verdes. |
 
-T13/T14 dependen de ratificar la lista Admin de lectura propuesta. Si se excluye, acordar cómo demostrar la diferencia real de permisos y actualizar tabla/contratos; no reemplazarlos por un CRUD improvisado ni marcar “aprobado” sin operación existente.
-
-## 3. Preparación y ejecución
-
-### Frontend
-
-Usar Vitest/Testing Library existentes y los scripts actuales:
+## Comandos y conteo
 
 ```bash
 npm run test -- --run
-npm run build
 npm run lint
-```
-
-No ejecutar solo una selección dejando el resto roto y presentarlo como regresión completa. Pruebas asíncronas deben esperar la respuesta/render; desmontar entre casos y limpiar storage/datos controlados cuando corresponda.
-
-### Backend
-
-C documentará los comandos concretos al materializar el backend, usando Maven Wrapper del proyecto, perfiltest y BDtest nativa. Referencia de forma del comando, **no certificación de que exista ahora**:
-
-```bash
+npm run build
 cd backend
-./mvnw test
+./mvnw -B -ntp test
+# Sólo con MySQLtest y secretos autorizados/preparados:
+./mvnw -B -ntp -Pintegration verify
 ```
 
-En Windows usar `mvnw.cmd`. La configuración de prueba debe seleccionar BDtest explícitamente; no confiar en el valor de desarrollo. Si hay pruebas de integración separadas, C documenta también cómo ejecutarlas para que el comando de entrega no las omita.
+Windows usa `mvnw.cmd`; variables/perfiles en [ARRANQUE-C2.md](ARRANQUE-C2.md). Los comandos escritos no autorizan iniciar servicios. No H2, MySQLdev o skips como sustituto; Node24 y Edge/Chrome dedicados requeridos para gates reales, que fallan en lugar de omitirse silenciosamente.
 
-Para T06–T11, atravesar encoder/decoder real; un helper jwt() que inserta una autenticación mock no acredita firma/exp. Para T01/T06/T07/T14 usar MySQL dedicado; H2/repositorymock no son evidencia equivalente. No dejar datos o credenciales reales en fixtures.
+- Sin BD: **61** =47 previos (incluyen36C0 HTTP aislado) +10CarritoService mock +4CarritoRequests JSON. No son61 «unitarias puras».
+- Integración: **47** =1T01+16auth+13órdenes/Swagger+1SDKC4+1AppUI+15carrito. Los3casos browser están incluidos; sus subcomprobaciones/repeticiones no se suman otra vez.
+- Frontend: **383** =365 previas+18 nuevas,33archivos; segúnarchivo jsdom/mock, no por sí solos HTTP/BD.
+- Surefire/Failsafe XML en `backend/target` ignorado; logs sanitizados privados en FelipeLearn `.cache/huertohogar-carrito/`. No tests/drivers/fixtures en JAR productivo.
 
-## 4. Checklist manual acotado
+## Incidencias y entorno
 
-Estas comprobaciones acompañan la demo; no se cuentan como nuevos tests automatizados ni se consideran aprobadas por estar escritas.
+Primera frontend382/383 falló por escape de regex del test. Primera integración (107 en ese momento) tuvo2fallos de aserciones históricas/driver: C2 negaba POSTcarrito y el check Admin miraba DOM del catálogo antes del commit de ruta. Se mantuvieron controles y corrigieron al contrato/vista actuales. Posteriormente se añadió el caso15 de reinicio:108finales. Logs fallidos conservados.
 
-- [ ] Carga, catálogo vacío real y error de API se distinguen.
-- [ ] Oferta null no aparece como oferta100% ni rompe total.
-- [ ] Categorías y búsqueda porURL conservadas; detalle inexistente controlado.
-- [ ] Eliminar último ítem deja total0; disminuir cantidad1 quita lafila.
-- [ ] Storage corrupto o forma inválida no rompe laapp.
-- [ ] Catálogo actualizado reconcilia precio/stock e informa ajustes; APIcaída no borra carrito.
-- [ ] Invitado navega sin cuenta/token; usuario autenticado conserva acceso al catálogo público.
-- [ ] Anónimo no puede listar usuarios; Cliente no puede cambiar su rol alterandoUI/body.
-- [ ] JWT sin exp o con algoritmo no permitido no autentica; secretos fuera de respuestas/repositorio.
-- [ ] Refresh pierde login pero conserva carrito; logout no conservaBearer.
-- [ ] Acceso directo a rutas viejas no abre checkout/registro/perfil editable simulado.
-- [ ] Agregar/modificar carrito no crea pedidos ni descuenta stockBD.
-- [ ] Segundo arranque no duplica semillas ni resetea cuentas/datos.
-- [ ] Otro integrante sigue instrucciones de arranque y registraSO/puertos/versiones probados.
+Windows/Edge158 y MySQL8.4 reales. Fuentes Google bloqueadas sólo en el gate con fallback sistema; no tipografía CDN certificada. Sin Linux/HTTPS/segunda instalación/auditoría productiva. Avisos Maven/Flyway/springdoc/Mockito existentes no suprimidos; lint/build frontend sin advertencias no significa Maven sin avisos.
 
-## 5. Evidencia que debe aportar cada ruta
-
-En cada PR incluir:
-
-1. Tareas y casosTxx cubiertos; archivo/test o comprobación manual exacta.
-2. Contrato usado, archivos modificados y dependenciasExx liberadas o pendientes.
-3. Comandos ejecutados y resultado observado; diferenciar “no ejecutado”, “falló” y “aprobado”.
-4. Entorno: SO, versiones y uso de MySQLtest o mocks según el caso.
-5. Defectos encontrados/corregidos y límites que todavía existen.
-
-Plantilla de matriz que debe completarse durante implementación:
-
-| Caso | Archivo/test o pasos | Entorno y tipo de evidencia | Resultado observado | Responsable |
-|---|---|---|---|---|
-| Txx | Pendiente | Pendiente | No ejecutado | Por asignar |
-
-No reutilizar una cifra histórica de tests de EV2 como resultado actual. La preparación de estos documentos no ejecutó la aplicación ni acredita pruebas nuevas.
-
-## 6. Aceptación integrada antes del25/11
-
-Recorrido de demo: **Invitado → catálogoMySQL → carrito → loginCliente → identidad → accesoAdmin denegado → logout → loginAdmin → lista segura → logout**. La lista depende de su confirmación al asignar.
-
-Cada integrante explica su parte, sigue una petición/actualización completa y realiza una corrección pequeña comprobable. La generación de código por un agente no sustituye revisión ni evidencia real. Cierre técnico requiere que la combinación integrada, no solo cada rama aislada, pase los checks y arranque según documentación.
+MySQLtest detenido, volumen conservado; Spring/Vite/Edge cerrados y perfiles eliminados. No MySQLdev/servicios permanentes/recursos ajenos. V5 ya aplicada es inmutable, al igual que V1–V4. No nueva ejecución por iniciativa al leer este checklist.

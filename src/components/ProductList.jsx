@@ -9,7 +9,7 @@
 import { Alert, Col, Row } from 'react-bootstrap'
 import ProductCard from './ProductCard'
 
-function ProductList({ items, onAddToCart, emptyMessage = 'No hay productos para mostrar.' }) {
+function ProductList({ items, onAddToCart, disabled = false, emptyMessage = 'No hay productos para mostrar.' }) {
     if (items.length === 0) {
         return (
             <Alert variant="warning" role="status">
@@ -22,7 +22,7 @@ function ProductList({ items, onAddToCart, emptyMessage = 'No hay productos para
         <Row className="g-4">
             {items.map((product) => (
                 <Col xs={12} md={6} lg={4} key={product.id}>
-                    <ProductCard product={product} onAddToCart={onAddToCart} />
+                    <ProductCard product={product} onAddToCart={onAddToCart} disabled={disabled} />
                 </Col>
             ))}
         </Row>

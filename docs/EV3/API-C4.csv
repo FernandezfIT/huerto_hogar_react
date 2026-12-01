@@ -1,0 +1,20 @@
+Responsable;Metodo;Ruta;Autorizacion;CSRF;Entrada;Exito;Salida;Errores principales;Limite
+A;GET;/api/v1/productos;Publico;No;Sin body;200;Array ProductoDto;503/500;Sin fallback ni CRUD
+A;GET;/api/v1/productos/{id};Publico;No;id string;200;ProductoDto;404/503/500;precioOferta null normalizado por productService
+A;GET;/api/v1/categorias;Publico;No;Sin body;200;Array categorias;503/500;Solo lectura
+C;GET;/api/v1/auth/csrf;Publico;No;Sin body;200;token y headerName X-XSRF-TOKEN;500;Token CSRF distinto de JWT
+C;POST;/api/v1/auth/login;Publico por autorizacion;Si;username/password JSON;200;IdentidadDto y Set-Cookie HttpOnly;400/401/403/503;No JWT en body ni rol del cliente
+C;GET;/api/v1/usuarios/me;ADMIN/VENDEDOR/CLIENTE;No;Cookie JWT automatica;200;id username rol expiraEn;401/503;Cuenta activa y rolBD coincidente
+C;POST;/api/v1/auth/renovar;ADMIN/VENDEDOR/CLIENTE;Si;Sin body comercial;200;IdentidadDto y cookie;401/403/503;Solo JWT vigente y limite absoluto no reiniciado
+C;POST;/api/v1/auth/logout;Publico por autorizacion;Si;Sin body;204;Sin body y limpieza cookies;403/500;No revoca copias externas antes de exp
+C;GET;/api/v1/ordenes;ADMIN/VENDEDOR;No;Sin body;200;Array OrdenResumenDto;401/403/503;Solo DEMO y sin comprador
+C;GET;/api/v1/ordenes/{id};ADMIN/VENDEDOR;No;id DEMO string;200;OrdenDetalleDto con lineas;401/403/404/503;Snapshots no recalculados desde catalogo
+C;GET;/swagger-ui.html;ADMIN;No;Mismo navegador autenticado;302;Redireccion a UI;401/403;No pegar JWT en Authorize
+C;GET;/swagger-ui/**;ADMIN;No;Assets UI reales;200;HTML JS CSS;401/403;No-store y mismo origen
+C;GET;/v3/api-docs;ADMIN;No;Sin body;200;OpenAPI JSON;401/403/503;Trece paths y catorce operaciones API reales
+C;GET;/v3/api-docs/swagger-config;ADMIN;No;Sin body;200;Configuracion Swagger;401/403;URL API relativa
+C;GET;/v3/api-docs.yaml;ADMIN;No;Sin body;200;OpenAPI YAML;401/403/503;Sin secretos ni datos de cuentas
+Felipe (reasignado);GET;/api/v1/carrito;ADMIN/CLIENTE propio;No;Sin body ni usuarioId;200;CarritoDto lineas totalUnidades total advertencias;401/403/503;GET no crea filas ni migra storage
+Felipe (reasignado);POST;/api/v1/carrito/lineas;ADMIN/CLIENTE propio;Si;productoId texto y cantidad entera positiva;200;CarritoDto confirmado;400/401/403/404/409/503;Suma atomica sin replay o precios del body
+Felipe (reasignado);PUT;/api/v1/carrito/lineas/{productoId};ADMIN/CLIENTE propio;Si;cantidad entera positiva absoluta;200;CarritoDto confirmado;400/401/403/404/409/503;Stock vigente sin reserva o descuento
+Felipe (reasignado);DELETE;/api/v1/carrito/lineas/{productoId};ADMIN/CLIENTE propio;Si;Sin body;204;Sin body luego GET explicito consumidor;400/401/403/503;Idempotente y solo linea propia

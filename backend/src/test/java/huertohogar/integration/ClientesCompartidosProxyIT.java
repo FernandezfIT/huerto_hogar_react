@@ -1,0 +1,36 @@
+package huertohogar.integration;
+
+import cl.huertohogar.backend.HuertoHogarApplication;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** C4: sourceJS real, Vite/proxy, Edge y backend/MySQL reales; no montaje alternativo de App. */
+class ClientesCompartidosProxyIT {
+    @Test void clientesRealesViaViteNoMezclanSesionesYRespetanCsrf() throws Exception {
+        assertTrue(Objects.requireNonNull(System.getenv("TEST_DB_URL")).matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]+/huerto_hogar_test(?:\\?.*)?"));
+        assertEquals("huerto_test", System.getenv("TEST_DB_USER"));
+        try (ConfigurableApplicationContext context = new SpringApplication(HuertoHogarApplication.class).run(
+                "--spring.profiles.active=test,demo", "--server.address=127.0.0.1", "--server.port=0",
+                "--hh.security.cookie-secure=false", "--spring.main.banner-mode=off")) {
+            String origin = "http://127.0.0.1:" + Objects.requireNonNull(context.getEnvironment().getProperty("local.server.port"));
+            Path script = Path.of("src/test/browser/client-services.mjs").toAbsolutePath();
+            Process process = new ProcessBuilder(Objects.requireNonNullElse(System.getenv("HH_NODE_EXECUTABLE"), "node"), script.toString(), origin)
+                    .redirectErrorStream(true).start();
+            try {
+                if (!process.waitFor(180, TimeUnit.SECONDS)) fail("Timeout del gate cliente/proxy; no declarar integración aprobada.");
+                String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                assertEquals(0, process.exitValue(), output);
+                System.out.println(output.trim());
+                assertTrue(output.contains("\"passed\":true"));
+            } finally {
+                if (process.isAlive()) { process.descendants().forEach(ProcessHandle::destroyForcibly); process.destroyForcibly(); }
+            }
+        }
+    }
+}

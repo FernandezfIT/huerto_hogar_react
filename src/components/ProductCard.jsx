@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom'
 import { formatCurrency } from '../utils/formatCurrency'
 import { discountPercent, priceForDisplay } from '../utils/catalog'
 
-function ProductCard({ product, onAddToCart }) {
+function ProductCard({ product, onAddToCart, disabled = false }) {
     const [imagenRota, setImagenRota] = useState(false)
 
     const enOferta = product.precioOferta !== undefined
@@ -90,6 +90,7 @@ function ProductCard({ product, onAddToCart }) {
 
                 <Button
                     variant="success"
+                    disabled={disabled || product.stock === 0}
                     onClick={() => onAddToCart(product)}
                     aria-label={`Agregar ${product.nombre} al carrito`}
                 >

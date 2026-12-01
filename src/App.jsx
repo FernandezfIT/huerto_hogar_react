@@ -1,20 +1,10 @@
-/*
-  App.jsx define la estructura principal de la app.
-
-  El estado del carrito ya no vive acá: lo administra CartProvider a través
-  de useCart. App solo compone el layout, las rutas y el estado de la orden
-  que viaja entre checkout y las páginas de resultado.
-
-  La navegación usa React Router con <Routes>. Todas las páginas cuelgan de
-  MainLayout, que aporta navbar y footer.
-
-  Nota: la nota que decía que App navegaba con un estado `vista` quedó vieja;
-  el router ya está integrado desde la Rama 3.
-*/
+// Composición EV3: identidad C4, catálogo A y carrito propio por API.
+// No montar el carrito local legado ni migrar storage a una cuenta.
 
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom"
 import { AuthProvider } from './context/AuthProvider'
-import { CartProvider } from './context/CartProvider'
+import { CatalogProvider } from './context/CatalogProvider'
+import { RemoteCartProvider } from './context/RemoteCartProvider'
 import MainLayout from './layouts/MainLayout'
 import CatalogPage from './pages/CatalogPage'
 import CategoriesPage from './pages/CategoriesPage'
@@ -24,8 +14,9 @@ import CartPage from './pages/CartPage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
 import ProductDetailPage from './pages/ProductDetailPage'
-import RequireAdmin from './components/RequireAdmin'
-import AdminUsersPage from './pages/admin/AdminUsersPage'
+import RequireRole from './components/RequireRole'
+import OrdersPage from './pages/OrdersPage'
+import OrderDetailPage from './pages/OrderDetailPage'
 
 /*
   El id de la ficha viaja por props y no por useParams dentro de la página, para
@@ -47,17 +38,12 @@ function AppRoutes() {
         <Route path="categorias" element={<CategoriesPage />} />
         <Route path="ofertas" element={<OffersPage />} />
         <Route path="producto/:id" element={<DetalleDeProducto />} />
-        <Route path="carrito" element={<CartPage />} />
+        <Route path="carrito" element={<RequireRole allowed={['ADMIN', 'CLIENTE']}><CartPage /></RequireRole>} />
         <Route path="login" element={<LoginPage />} />
-        <Route path="perfil" element={<ProfilePage />} />
-        <Route
-          path="admin/usuarios"
-          element={
-            <RequireAdmin>
-              <AdminUsersPage />
-            </RequireAdmin>
-          }
-        />
+        <Route path="perfil" element={<RequireRole><ProfilePage /></RequireRole>} />
+        <Route path="ordenes" element={<RequireRole allowed={['ADMIN', 'VENDEDOR']}><OrdersPage /></RequireRole>} />
+        <Route path="ordenes/:id" element={<RequireRole allowed={['ADMIN', 'VENDEDOR']}><OrderDetailPage /></RequireRole>} />
+        <Route path="admin/usuarios" element={<p>Lista de usuarios fuera del alcance actual. No hay una API general de usuarios habilitada.</p>} />
         <Route
           path="checkout"
           element={<Navigate to="/carrito" replace />}
@@ -84,9 +70,11 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <CartProvider>
-          <AppRoutes />
-        </CartProvider>
+        <CatalogProvider>
+          <RemoteCartProvider>
+            <AppRoutes />
+          </RemoteCartProvider>
+        </CatalogProvider>
       </AuthProvider>
     </BrowserRouter>
   )

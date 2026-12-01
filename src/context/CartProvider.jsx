@@ -1,5 +1,7 @@
 /*
-  CartProvider es el dueño del estado del carrito.
+  Carrito LOCAL legado de B, conservado para reutilización y pruebas aisladas.
+  No se monta en App EV3: no representa un carrito autenticado o persistido en API.
+  App usa RemoteCartProvider/cartService/API/V5; esta implementación no es un fallback productivo.
 
   Toda la lógica de agregar, aumentar, disminuir, eliminar y vaciar vive en
   el reducer de este archivo. Los componentes solo reciben funciones, nunca

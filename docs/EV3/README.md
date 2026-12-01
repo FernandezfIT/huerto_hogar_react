@@ -1,38 +1,33 @@
-# EV3 — alcance esencial y planificación del equipo
+# HuertoHogar EV3 — contrato v2 y preparación de integración local
 
-> **CIERRE INTERNO: 25 de noviembre de 2026.** Las tres rutas deben estar integradas, comprobadas y documentadas para esa fecha. La fecha y hora de entrega docente siguen por confirmar; no confundir este cierre interno con una fecha oficial.
+> **Estado vigente:** [Carrito API/BD/V5/UI implementado y verificado](CARRITO-RESULTADOS.md) por reasignación expresa a Felipe. **383 frontend +108 backend aprobados**, build375/lint correctos; [manual/captura real](MANUAL-CARRITO.md). Carrito resguardado en este commit local autorizado sobre a8c9ad40, sin push (ver `git log -1`); C4/merge/UI anteriores ya versionados. Recursos cerrados, V1–V5 inmutables; no cierre colectivo EV3.
 
-Esta carpeta es la referencia de trabajo para la EV3 de **Huerto Hogar**. Los documentos anteriores de EV2 se conservan como antecedentes y no definen el alcance vigente.
+**30/11/2026. Felipe asume Ruta C.** El cierre interno antiguo del25/11 no es una fecha futura; plazo docente real por confirmar.
 
-## Orden de lectura
+## Leer primero
 
-1. [Coordinación general](COORDINACION.md): alcance, reparto, dependencias, hitos y entrega.
-2. [Contratos compartidos](CONTRATOS.md): datos, API, permisos e interfaces que ninguna ruta debe cambiar por su cuenta.
-3. Leer la guía de la ruta asignada:
-   - [Ruta A — catálogo y datos](RUTA-A-CATALOGO.md).
-   - [Ruta B — carrito e interfaz de perfiles](RUTA-B-CARRITO-INTERFAZ.md).
-   - [Ruta C — backend, usuarios y JWT](RUTA-C-BACKEND-JWT.md).
-4. [Pruebas y aceptación](PRUEBAS.md): quince casos prioritarios y checklist de entrega.
+1. [CONTRATOS.md](CONTRATOS.md): fuente única de API, permisos, cookies/CSRF, entorno y reparto.
+2. [COORDINACION.md](COORDINACION.md): propiedad y dependencias.
+3. [CARRITO-RESULTADOS.md](CARRITO-RESULTADOS.md): estado actual con servidor/BD/browser y límites. [MANUAL-CARRITO.md](MANUAL-CARRITO.md): uso y captura. [APP-REAL-RESULTADOS.md](APP-REAL-RESULTADOS.md): corte histórico anterior al carrito. [CONSUMIDORES-UI-RESULTADOS.md](CONSUMIDORES-UI-RESULTADOS.md): adaptación previa. [INTEGRACION-LOCAL-2026-12-01.md](INTEGRACION-LOCAL-2026-12-01.md): preparación Git anterior. [ENTREGA-C4.md](ENTREGA-C4.md): consumo paraA/B. [C4-RESULTADOS.md](C4-RESULTADOS.md) y C1/C0/C2/C3 conservan sus cortes históricos.
+4. [ARRANQUE-C2.md](ARRANQUE-C2.md)+[SWAGGER-C3.md](SWAGGER-C3.md): secretos, perfiles y nuevo requisito de navegador para integración.
+5. Ruta asignada: [A](RUTA-A-CATALOGO.md), [B](RUTA-B-CARRITO-INTERFAZ.md), [C de Felipe](RUTA-C-BACKEND-JWT.md).
+6. [PRUEBAS.md](PRUEBAS.md), [auditoría de los cinco originales](AUDITORIA-HUERTOHOGAR-EV3-2026-11-30.md) y [decisiones de alcance](AJUSTES-HUERTOHOGAR-EV3-2026-11-30.md).
 
-## Resultado esperado
+## Alcance actual
 
-- Reutilizar el React existente, sin construir otra tienda.
-- Catálogo/categorías/ficha/ofertas consumiendo Spring Boot y MySQL.
-- Carrito local: agregar, ajustar cantidades, quitar, calcular total y conservar al recargar.
-- Login JWT obligatorio con cuentas Admin y Cliente almacenadas en MySQL.
-- Roles ADMIN, CLIENTE e INVITADO en BD; **Invitado navega sin cuenta ni token**.
-- Sin CRUD de usuarios. Se propone una lista de usuarios de solo lectura para Admin como demostración mínima de permisos; confirmar este detalle al asignar tareas.
-- Sin pedidos, checkout, pagos, correos ni descuento de stock.
-- Arranque local con React, Spring y MySQL nativos; sin nube ni contenedores.
+- Catálogo de A sólo lectura desde MySQL.
+- Pendientes B reasignados a Felipe: carrito propio autenticado CRUD en API/BD/V5/cartService/RemoteCartProvider, sobre presentación útil de B. Auth/UI anterior ya adaptada y versionada.
+- C: plataforma, JWT en cookie HttpOnly+CSRF, persistencia ante recargas, roles, Swagger y órdenes demo sólo lectura.
+- MySQL en DockerCompose propio; React/Spring locales. Sin nube obligatoria.
+- Sin CRUDusuarios/productos, registro, checkout, pagos o stock transaccional.
+- Admin/Cliente usan carrito propio; Vendedor sólo productos/órdenes; invitado consulta tienda y hace login para usar carrito.
 
-## Para integrantes que usen un agente
+## Corte histórico C4 — anterior a App/carrito,01/12/2026
 
-Entregar al agente los contratos, esta coordinación y **solo la ruta asignada**. Pedir cambios por tarea, no generar la aplicación completa. El agente debe inspeccionar el repositorio, reutilizar lo existente y declarar cualquier desviación antes de implementarla. Un código generado o una prueba mockeada no acreditan integración real.
+Catálogo/auth/órdenesDEMO/Swagger preservados; clientesauth/órdenes yAPI común entregados. MódulosJS reales yTryitout probados enEdge **a través deVite/proxy** sin montarApp. **78 controles backend aprobados**, frontend327aprobadas/6fallidas/333. No significa todaEV3 integrada.
 
-Cada integrante responde por sus cambios, sus pruebas y su explicación. No incorporar funciones adicionales porque una herramienta las genere rápidamente.
+MySQLtest detenido, Vite/Spring/Edge cerrados yperfil eliminado; volumen/cuentas/secretos conservados. SinMySQLdev o serviciospermanentes. Aportes [ERS/integración](APORTE-ERS-INTEGRACION-C4.md), [APIimportableExcel](API-C4.csv) y [manual/captura](APORTE-MANUAL-C4.md). Pendiente coordinación/aceptaciónA/B yApp/carrito/guards. No regenerar secretos ni editarV3/V4aplicadas.
 
-## Estado de este paquete
+La adaptación posterior montó providers y corrigió composición/tests asíncronos:365/365frontend. El carrito queda explícitamente pendiente, sin usar localStorage como carrito de cuenta. El gate posterior ya ejecutó App contra backend/BD en Windows/Edge; falta entrega carritoAPI deB. No usar mocks/build como sustituto de ese gate o como evidencia de CRUDcarrito.
 
-Documentación preparada en la rama `docs`, desde la base local `main` / `091b78c`. La inspección que originó el paquete encontró frontend, carrito, datos JS y checkout simulado; no encontró un directorio backend. No se consultó el estado remoto ni se ejecutaron pruebas de la aplicación durante esta preparación documental.
-
-Este paquete **no significa que el backend o las funcionalidades propuestas ya existan**. Los responsables, la capacidad real del equipo y la fecha docente deben confirmarse. La lista Admin de lectura y la entrega con procesos separados son detalles de la propuesta, no requisitos docentes acreditados.
+La documentación anterior se conserva en [historico/2026-11-18](historico/2026-11-18/README.md); sus cláusulas incompatibles no gobiernan el trabajo actual. Las referencias de auditoría describen cortes anteriores, no el estado en vivo.

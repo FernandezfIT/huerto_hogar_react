@@ -12,6 +12,20 @@ dist
 dist-ssr
 *.local
 
+# Backend, credenciales y artefactos locales (las plantillas no contienen secretos)
+backend/target/
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+*.jks
+*.p12
+*.key
+*.pem
+*.sql.dump
+.huerto-local/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
