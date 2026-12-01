@@ -11,12 +11,22 @@
   campo si existe (Rama 1) y caer a precio si todavía no está, de modo que
   el carrito no se rompe mientras esa rama avanza.
 */
-export function getUnitPrice(item) {
-  return item.precioOferta ?? item.precio
+export function isOnOffer(item) {
+  const offer = item.precioOferta
+  const price = item.precio
+
+  return (
+    typeof offer === 'number' &&
+    Number.isFinite(offer) &&
+    offer > 0 &&
+    typeof price === 'number' &&
+    Number.isFinite(price) &&
+    offer < price
+  )
 }
 
-export function isOnOffer(item) {
-  return item.precioOferta !== undefined && item.precioOferta !== null
+export function getUnitPrice(item) {
+  return isOnOffer(item) ? item.precioOferta : item.precio
 }
 
 export function getLineTotal(item) {
