@@ -33,6 +33,22 @@ describe('loadCart', () => {
     expect(loadCart()).toEqual([])
   })
 
+  test('descarta líneas inválidas y conserva las válidas', () => {
+    localStorage.setItem(
+      'huerto-hogar-cart',
+      JSON.stringify([
+        { id: 'FR001', nombre: 'Manzanas Fuji', precio: 1200, cantidad: 2 },
+        { id: 'FR002', nombre: 'Naranjas', precio: 800, cantidad: 0 },
+        { nombre: 'Sin id', precio: 100, cantidad: 1 },
+        'texto',
+      ]),
+    )
+
+    expect(loadCart()).toEqual([
+      { id: 'FR001', nombre: 'Manzanas Fuji', precio: 1200, cantidad: 2 },
+    ])
+  })
+
   test('devuelve vacío cuando localStorage está bloqueado', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('almacenamiento bloqueado')
