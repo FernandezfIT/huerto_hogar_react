@@ -7,11 +7,12 @@
 */
 
 import { Alert, Button } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
 import CartSummary from '../components/CartSummary'
 import { useCart } from '../hooks/useCart'
 import { formatCurrency } from '../utils/formatCurrency'
 
-function CartPage({ onNavigate }) {
+function CartPage() {
   const { items, total, increaseQuantity, decreaseQuantity, removeItem, clearCart } = useCart()
 
   const hayProductos = items.length > 0
@@ -30,26 +31,24 @@ function CartPage({ onNavigate }) {
 
       {!hayProductos ? (
         <Alert variant="info" className="mt-4">
-          Aún no has agregado productos.{' '}
-          <Button variant="link" onClick={() => onNavigate('catalogo')}>
-            Ver productos
-          </Button>
+          Aun no has agregado productos.{' '}
+          <Link to="/catalogo">Ver productos</Link>
         </Alert>
       ) : (
         <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mt-4">
           <p className="mb-0 fs-5">
-            Total a pagar: <strong>{formatCurrency(total)}</strong>
+            Total orientativo: <strong>{formatCurrency(total)}</strong>
           </p>
 
           <div className="d-flex gap-2">
-            <Button variant="outline-secondary" onClick={() => onNavigate('catalogo')}>
+            <Link className="btn btn-outline-secondary" to="/catalogo">
               Seguir comprando
-            </Button>
-
-            <Button variant="success" size="lg" onClick={() => onNavigate('checkout')}>
-              Ir al checkout
-            </Button>
+            </Link>
           </div>
+
+          <Alert variant="warning" className="w-100 mb-0">
+            Compra no implementada en esta entrega.
+          </Alert>
         </div>
       )}
     </section>

@@ -12,8 +12,8 @@
   el router ya está integrado desde la Rama 3.
 */
 
-import { useState } from "react"
-import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom"
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom"
+import { AuthProvider } from './context/AuthProvider'
 import { CartProvider } from './context/CartProvider'
 import MainLayout from './layouts/MainLayout'
 import CatalogPage from './pages/CatalogPage'
@@ -21,13 +21,11 @@ import CategoriesPage from './pages/CategoriesPage'
 import OffersPage from './pages/OffersPage'
 import HomePage from './pages/HomePage'
 import CartPage from './pages/CartPage'
-import CheckoutPage from './pages/CheckoutPage'
-import OrderSuccessPage from './pages/OrderSuccessPage'
-import OrderFailurePage from './pages/OrderFailurePage'
 import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
 import ProfilePage from './pages/ProfilePage'
 import ProductDetailPage from './pages/ProductDetailPage'
+import RequireAdmin from './components/RequireAdmin'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
 
 /*
   El id de la ficha viaja por props y no por useParams dentro de la página, para
@@ -41,36 +39,6 @@ function DetalleDeProducto() {
 }
 
 function AppRoutes() {
-
-  const navigate = useNavigate()
-  const [orden, setOrden] = useState(null)
-  const [errorOrden, setErrorOrden] = useState(null)
-
-  function navigateTo(vista) {
-    const rutas = {
-      catalogo: '/catalogo',
-      carrito: '/carrito',
-      checkout: '/checkout',
-      exito: '/compra-exitosa',
-      falla: '/compra-fallida',
-      login: '/login',
-      registro: '/registro',
-      perfil: '/perfil'
-    }
-
-    navigate(rutas[vista] ?? '/')
-  }
-
-  function handleOrderCreated(nuevaOrden) {
-    setOrden(nuevaOrden)
-    setErrorOrden(null)
-  }
-
-  function handleOrderFailed(error) {
-    setErrorOrden(error)
-    setOrden(null)
-  }
-
   return (
     <Routes>
       <Route element={<MainLayout />}>
@@ -79,27 +47,32 @@ function AppRoutes() {
         <Route path="categorias" element={<CategoriesPage />} />
         <Route path="ofertas" element={<OffersPage />} />
         <Route path="producto/:id" element={<DetalleDeProducto />} />
-        <Route path="carrito" element={<CartPage onNavigate={navigateTo} />} />
+        <Route path="carrito" element={<CartPage />} />
         <Route path="login" element={<LoginPage />} />
-        <Route path="registro" element={<RegisterPage />} />
         <Route path="perfil" element={<ProfilePage />} />
         <Route
-          path="checkout"
+          path="admin/usuarios"
           element={
-            <CheckoutPage
-              onNavigate={navigateTo}
-              onOrderCreated={handleOrderCreated}
-              onOrderFailed={handleOrderFailed}
-            />
+            <RequireAdmin>
+              <AdminUsersPage />
+            </RequireAdmin>
           }
         />
         <Route
+          path="checkout"
+          element={<Navigate to="/carrito" replace />}
+        />
+        <Route
           path="compra-exitosa"
-          element={<OrderSuccessPage order={orden} onNavigate={navigateTo} />}
+          element={<Navigate to="/carrito" replace />}
         />
         <Route
           path="compra-fallida"
-          element={<OrderFailurePage error={errorOrden} onNavigate={navigateTo} />}
+          element={<Navigate to="/carrito" replace />}
+        />
+        <Route
+          path="registro"
+          element={<Navigate to="/login" replace />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
@@ -110,9 +83,11 @@ function AppRoutes() {
 function App() {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <AppRoutes />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <AppRoutes />
+        </CartProvider>
+      </AuthProvider>
     </BrowserRouter>
   )
 }
