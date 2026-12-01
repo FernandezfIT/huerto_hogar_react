@@ -14,20 +14,20 @@ No tres backends, no wrappers HTTP distintos. Cada autor aporta pruebas/document
 
 ## Dependencias
 
-| Tope | Entrega | Estado después de C4,01/12/2026 |
+| Tope | Entrega | Estado después de integración UI/App real,01/12/2026 |
 |---|---|---|
 | E01 | C: base compilable/errores/config | Base compilada y pruebasunitarias aprobadas. |
 | E02 | A/C: migraciones y MySQLtest | V1/V2/V3/V4 aplicadas y reinicios sinreset comprobados. V4 inmutable; V5 reservada aB. |
-| E03 | A: GET productos/categorías/detalle | Verificado por HTTP real contra MySQLtest; integración de navegador aún pendiente. |
-| E04 | C: request/proxy | C4 authService/orderService ytransporte robusto entregados,32nuevos testsJS, gate realVite/Edge/proxy sobreSpring/MySQL. AppB no se montó. [Consumo acordado](ENTREGA-C4.md). |
-| E05 | C: JWTcookie/login/me/renovar/logout | Implementado/verificado en aplicación real+MySQLtest:16IT auth yT01, además de43 controles sinBD. idBIGINT/subdecimal, validación de cuenta activa/rol en cadaJWT; UIdeB pendiente. |
-| E06 | C: roles/órdenes demo/Swagger | C3 aprobado: órdenesGET Admin/Vendedor y Swagger completo sóloAdmin;13IT C3 incluido1Edge real.77 controles backend en total. Carrito/UI aún pendientes. |
-| E07 | B: composición de providers y UI | Pendiente; seis fallos de App documentados. |
-| E08 | Equipo: evidencia y entrega | AportesC4 ERS/integración/CSV paraExcel/manual/captura real listos; documentos finales/aceptación A/B pendientes.78backendverdes; frontend327/6/333,no suitecompleta verde. |
+| E03 | A: GET productos/categorías/detalle | API y catálogo reales verificados también en App/Edge medianteVite/proxy. Páginas/provider/helpersA conservados. |
+| E04 | C: request/proxy | C4 authService/orderService ytransporte robusto entregados,32nuevos testsJS, gate realVite/Edge/proxy sobreSpring/MySQL. App posterior montada y verificada conconsumidoresadaptados autorizados. [Consumo acordado](ENTREGA-C4.md). |
+| E05 | C: JWTcookie/login/me/renovar/logout | Implementado/verificado en aplicación real+MySQLtest:16IT auth yT01, además de43 controles sinBD. idBIGINT/subdecimal, validación de cuenta activa/rol en cadaJWT; UIadaptada por autorizaciónposterior yprobada con los tresroles enAppreal. |
+| E06 | C: roles/órdenes demo/Swagger | C3 aprobado: órdenesGET Admin/Vendedor y Swagger completo sóloAdmin;13IT C3 incluido1Edge real.79backend en corteAppreal posterior; vistasórdenes UI probadas ycarritoAPI pendienteB. |
+| E07 | B: composición de providers y UI | Adaptación autorizada realizada: authC4+CatalogProvider+guardroles/órdenes;365frontendverdes ygateAppreal. Carrito es frontera pendiente, no CRUD. |
+| E08 | Equipo: evidencia y entrega | AportesC4 ERS/integración/CSV paraExcel/manual/captura real listos; documentos finales/aceptación A/B pendientes.79backend y365frontendverdes, build373/lint correctos; no aceptacióncolectiva ocarritoAPI. |
 
 ## Archivos compartidos
 
-- A no modifica App/seguridad/HTTP de C. C no modifica App/navbar o páginas del carrito por adelantarse a B.
+- Un editor por archivo. Felipe autorizó en este corte adaptar consumidoresB sobreintegration/ev3-c-local; no autoriza absorber backendcarrito o nuevasAPIusuarios. Mantener coordinaciónparaevitaredicionesparalelas.
 - B monta BrowserRouter→AuthProvider→CatalogProvider→CartProvider y adapta tests de navegación/asíncronía sin preservar compras ficticias como requisito.
 - V1/V2 y package-lock se conservan. No editar migraciones aplicadas; no activar outOfOrder para ocultar conflictos de versiones.
 - Los contratos viejos quedan archivados; ni token sólo en memoria/perderlogin, ni catálogo CRUD, ni MySQLnativo obligatorio son instrucciones vigentes.
@@ -37,4 +37,4 @@ No tres backends, no wrappers HTTP distintos. Cada autor aporta pruebas/document
 
 Declarar archivos, pruebas observadas y bloqueos. Un fake no prueba MySQL; un build no prueba el montaje de providers. No borrar tests para ajustar cifras. Felipe autorizó abandonar el antiguo tope de quince nuevos y conservar las pruebas críticas del alcance actualizado.
 
-Servicios: Felipe autorizó C4 MySQLtest/Spring/Vite/Edge temporales. Todos cerrados/detenidos; perfiles eliminados, volumen/cuentas/hashes/secretos conservados. Puertos/target Vite sólo enmemoria delgate, configuración compartida intacta. SinMySQLdev/backendpermanente/recursosajenos. [Resultado C4](C4-RESULTADOS.md). Próximo: coordinación e integraciónA/B por petición, no tomar susarchivos ni asumir permisoGit/servicios.
+Servicios: Felipe autorizó de nuevo MySQLtest/Spring/Vite/Edge temporales paraAppreal. Ya cerrados/detenidos yperfileseliminados; volumen/cuentas/hashes/secretos/catálogo/órdenes/historialFlyway conservados. [Resultado actual](APP-REAL-RESULTADOS.md). Puertos/targets sólo enmemoria, sinMySQLdev/backendpermanente/recursosajenos. PreparaciónGitlocal yresguardoUI/tests/docs autorizados yahechos; avance versionado localmente, sinpush. No inferir permisoparanuevosbloques/publicación.

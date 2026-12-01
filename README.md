@@ -1,6 +1,6 @@
 # HuertoHogar — EV3 FullStack II
 
-> **Preparación local posterior a C4:** A+B+C incorporados por Git en `integration/ev3-c-local`, sin push. **No integración funcional cerrada:** siguen seis fallos App y adaptaciones B pendientes. [Estado exacto, commits y próximos pasos](docs/EV3/INTEGRACION-LOCAL-2026-12-01.md).
+> **Estado local posterior a C4:** A+B+C incorporados por Git, UI adaptada y App real verificada por Vite/proxy/Spring/MySQLtest/Edge. **365 frontend y79 backend aprobados**, build/lint correctos. Carrito API/BD pendienteB: no cierre EV3. Avance resguardado en commit local, sin push. [Resultados reales y límites](docs/EV3/APP-REAL-RESULTADOS.md), [commits de preparación](docs/EV3/INTEGRACION-LOCAL-2026-12-01.md).
 
 Base React existente + backend Spring/MySQL. **Corte C4 del01/12/2026:** clientesauth/órdenes ycontratos deentrega listos, conVite/proxy/Edge reales sobrecatálogo/auth/órdenesDEMO/Swagger. **78 controles backend aprobados**; frontend327aprobadas/6fallidas/333. App/AuthProvider/carrito siguen pendientesB; no es cierreEV3.
 
@@ -9,7 +9,7 @@ Base React existente + backend Spring/MySQL. **Corte C4 del01/12/2026:** cliente
 - [Resultados C4](docs/EV3/C4-RESULTADOS.md), [interfaces paraA/B](docs/EV3/ENTREGA-C4.md) y [aporte documental](docs/EV3/APORTE-ERS-INTEGRACION-C4.md). MySQLtest/Vite/Spring/Edge temporales cerrados; volumen conservado. C1/C0/C2/C3 históricos.
 - [Índice EV3](docs/EV3/README.md).
 
-La suite completa mantiene seis fallos de App pendientes de composiciónB; build no demuestra integración visual. No tocar bases o servicios de otros proyectos. Sin commit/push automático. El plazo docente sigue por confirmar;25/11 es histórico.
+La suite frontend completa pasa y el gate adicional verificó App real con cookies/BD en Windows/Edge. Build/jsdom solos no acreditan ese recorrido. CarritoCRUD sigue sin implementar porB. No tocar bases o servicios de otros proyectos. Sin commit/push automático. El plazo docente sigue por confirmar;25/11 es histórico.
 
 ## Antecedentes del frontend EV2
 

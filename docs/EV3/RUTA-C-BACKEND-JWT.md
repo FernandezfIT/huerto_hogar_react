@@ -1,5 +1,7 @@
 # HuertoHogar — Ruta C de Felipe, versión2
 
+> **Corte posterior autorizado:** [A+B+C local, UI adaptada y App real porproxy/Spring/MySQLtest/Edge verificada](APP-REAL-RESULTADOS.md).365frontend/79backend aprobados, build/lint correctos; recursos temporales cerrados. Pendiente carritoAPI/BD/V5 deB y entrega final deequipo, no rehacerC0–C4 o inventarC5. Avance posterior versionado localmente por autorización expresa, sinpush.
+
 **01/12/2026.** [C4 implementado/verificado](C4-RESULTADOS.md): authService/orderService yentregaA/B, módulos reales porVite/proxy/Edge.78backendaprobados; frontend327/6/333. UI/carritoB pendientes. [Entrega](ENTREGA-C4.md)+[arranque C2](ARRANQUE-C2.md).
 
 **Contrato vigente:** [CONTRATOS.md](CONTRATOS.md).

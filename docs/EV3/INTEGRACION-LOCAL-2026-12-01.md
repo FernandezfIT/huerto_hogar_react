@@ -1,5 +1,7 @@
 # Integración local A+B+C — preparación, no cierre funcional
 
+> **Actualización posterior autorizada:** [UI adaptada yApp real probada](APP-REAL-RESULTADOS.md):365frontend/79backend aprobados; avance posterior resguardado en commit local autorizado, sin push. Los seis fallos y avisos de este documento describen la preparación Git previa.
+
 **01/12/2026. Rama local: `integration/ev3-c-local`. Sin push.**
 
 Felipe autorizó expresamente resguardar C4 en un commit local y crear una rama desde `origin/integration/ev3` para incorporar A+B+C, sin modificar main/develop. Esta autorización no incluye reescribir archivos de B o arrancar servicios.

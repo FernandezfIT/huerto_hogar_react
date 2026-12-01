@@ -1,14 +1,14 @@
 /*
   Pruebas de CartPage.
 
-  Las pruebas se montan sobre CartProvider y se siembran los productos en
-  localStorage, que es de donde el provider lee el carrito al montar.
+  Pruebas del contenido LOCAL legado con CartProvider, no del CRUD API.
+  App monta PendingCartProvider; sus límites/roles se prueban en App.test.jsx.
 */
 
 import { MemoryRouter } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test } from 'vitest'
 import { CartProvider } from '../context/CartProvider'
 import { conCarrito, manzana, naranja, seedCart } from '../test/cartFixtures'
 import CartPage from './CartPage'
@@ -48,8 +48,7 @@ describe('con el carrito vacío', () => {
     expect(screen.queryByRole('button', { name: /ir al checkout/i })).not.toBeInTheDocument()
   })
 
-  test('invita a volver al catalogo', async () => {
-    const user = userEvent.setup()
+  test('invita a volver al catalogo', () => {
     renderPage()
 
     expect(screen.getByRole('link', { name: /ver productos/i })).toHaveAttribute('href', '/catalogo')

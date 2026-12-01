@@ -2,6 +2,8 @@
 
 **Preparado:** 30/11/2026.
 
+> **Estado posterior01/12:** [A+B+C local, UI adaptada yApp real verificada](APP-REAL-RESULTADOS.md):365frontend/79backend aprobados, recursos cerrados. CarritoAPI/BD pendienteB. Firmas/DTO/roles C4 conservados. Conteos/HEAD del párrafo C4 siguiente son su corte histórico, no el estado Git o validación actual.
+
 **Ruta de Felipe:** C. Identidades y capacidad de los compañeros A/B: por confirmar.
 
 **Estado al01/12/2026:** [C4 implementado/verificado](C4-RESULTADOS.md), con clientesauth/órdenes reales porVite/proxy/Edge, contratos y aportes documentales paraA/B. **78 controles backend aprobados**; frontend327aprobadas/6fallidas/333. No App/AuthProvider/carrito integrados: pendientesB. [Entrega C4](ENTREGA-C4.md), [arranque C2](ARRANQUE-C2.md) y [Swagger C3](SWAGGER-C3.md). No cierreEV3.

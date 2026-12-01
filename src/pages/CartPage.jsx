@@ -6,14 +6,24 @@
   App cambia de vista con estado.
 */
 
-import { Alert, Button } from 'react-bootstrap'
+import { Alert } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import CartSummary from '../components/CartSummary'
 import { useCart } from '../hooks/useCart'
 import { formatCurrency } from '../utils/formatCurrency'
 
 function CartPage() {
-  const { items, total, increaseQuantity, decreaseQuantity, removeItem, clearCart } = useCart()
+  const cart = useCart()
+  const { items, total, increaseQuantity, decreaseQuantity, removeItem, clearCart } = cart
+
+  if (cart.status === 'unavailable') return (
+    <section className="py-4">
+      <h1 className="h3">Carrito pendiente de integración</h1>
+      <Alert variant="warning">{cart.message}</Alert>
+      <p>No se recuperan ni migran carritos antiguos de localStorage. La API determinará el carrito propio y sus importes.</p>
+      <Link to="/catalogo">Volver al catálogo</Link>
+    </section>
+  )
 
   const hayProductos = items.length > 0
 

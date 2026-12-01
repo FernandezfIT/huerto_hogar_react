@@ -1,6 +1,6 @@
 # EV3 — pruebas y aceptación v2
 
-**01/12/2026.** [Contrato](CONTRATOS.md) y [resultados vigentes C4](C4-RESULTADOS.md). C1/C0/C2/C3 históricos.
+**01/12/2026.** [Contrato](CONTRATOS.md), [App real vigente](APP-REAL-RESULTADOS.md):365/365frontend,31archivos; **47sinBD+32IT=79backend**, cero fallos/errores/omitidas, repetición final aprobada. Build373/lint correctos.32IT=1T01+16auth+13C3+1C4SDK+1Appreal; no duplicarBrowser/47/repeticiones. CarritoAPI siguependiente. [UIunitaria](CONSUMIDORES-UI-RESULTADOS.md), C4 y C1/C0/C2/C3 conservan cortesanteriores.
 
 ## Política
 
