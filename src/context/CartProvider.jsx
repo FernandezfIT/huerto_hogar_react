@@ -89,12 +89,16 @@ function cartReducer(state, action) {
       return { items: [] }
     }
 
+    case 'RECONCILE_CART': {
+      return { items: action.items }
+    }
+
     default:
       return state
   }
 }
 
-export function CartProvider({ children }) {
+export function CartProvider({ children, catalog, onAdjustment }) {
   /*
     El estado inicial se lee de localStorage al montar el provider, y no al
     importar el módulo: así cada montaje recupera el carrito que había
@@ -103,6 +107,63 @@ export function CartProvider({ children }) {
   const [state, dispatch] = useReducer(cartReducer, null, () => ({
     items: loadCart(),
   }))
+
+  /*
+    Reconciliación con el catálogo: solo cuando la carga es exitosa. No se
+    vacía el carrito por loading/error de la API.
+  */
+  useEffect(() => {
+    if (!catalog || catalog.status !== 'success' || !Array.isArray(catalog.products)) {
+      return
+    }
+
+    const productsById = new Map(catalog.products.map((product) => [product.id, product]))
+    const nextItems = []
+    const removed = []
+    const adjusted = []
+
+    for (const item of state.items) {
+      const product = productsById.get(item.id)
+
+      if (!product || getMaxQuantity(product) <= 0) {
+        removed.push(item.id)
+        continue
+      }
+
+      const max = getMaxQuantity(product)
+      const quantity = Math.min(
+        Number.isInteger(item.cantidad) && item.cantidad > 0 ? item.cantidad : 1,
+        max,
+      )
+
+      if (quantity !== item.cantidad) {
+        adjusted.push(item.id)
+      }
+
+      nextItems.push({ ...product, cantidad: quantity })
+    }
+
+    const changed =
+      nextItems.length !== state.items.length ||
+      nextItems.some((item, index) => {
+        const previous = state.items[index]
+        return (
+          !previous ||
+          previous.id !== item.id ||
+          previous.cantidad !== item.cantidad ||
+          previous.precio !== item.precio ||
+          previous.precioOferta !== item.precioOferta ||
+          previous.stock !== item.stock
+        )
+      })
+
+    if (changed) {
+      dispatch({ type: 'RECONCILE_CART', items: nextItems })
+      if (typeof onAdjustment === 'function') {
+        onAdjustment({ removed, adjusted })
+      }
+    }
+  }, [catalog, state.items, onAdjustment])
 
   /*
     Guardar un carrito vacío equivale a limpiar el almacenamiento, así que
