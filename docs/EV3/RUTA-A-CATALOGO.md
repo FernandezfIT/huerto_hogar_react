@@ -1,6 +1,6 @@
 # Ruta A — catálogo y datos
 
-> **Entrega integrada antes del cierre interno del 25/11/2026.** Objetivos intermedios: base compartida el 18/11, lectura real el 20/11, recorrido integrado el 22/11 y verificación el 24/11. Fecha docente por confirmar.
+> **Actualización v2 del30/11/2026:** conservar el catálogo ya desarrollado;sin CRUD de productos. [Contrato vigente](CONTRATOS.md). C1 ya verifica T01MySQL/HTTP y entrega cliente/proxy;B aún debe montar providers. Ver [resultados](C1-RESULTADOS.md). El25/11 es histórico,plazo docente real por confirmar.
 
 Leer [coordinación](COORDINACION.md), [contratos](CONTRATOS.md) y [pruebas](PRUEBAS.md). Esta ruta no incluye CRUD ni inventario transaccional.
 
@@ -88,7 +88,7 @@ Catálogo, categorías, ofertas y detalle desde MySQL, conservando componentes, 
 | E04 request C | UI/hook con fake compatible | HTTP real |
 | E07 montaje B | Páginas aisladas | Navegación final |
 
-## Checklist A — previo al 25/11
+## Checklist A — cierre de integración vigente
 
 - [ ] V1/V2 y DTOs respetan contratos y datos existentes.
 - [ ] GET de productos/detalle/categorías conectados a BD.
@@ -100,4 +100,4 @@ Catálogo, categorías, ofertas y detalle desde MySQL, conservando componentes, 
 
 ## Instrucción reutilizable para agente de Ruta A
 
-> Inspecciona el repositorio. Lee docs/EV3/COORDINACION.md, CONTRATOS.md, PRUEBAS.md y esta guía. Implementa únicamente la tarea A asignada, conservando frontend y contratos. Antes de editar indica archivos e interfaces afectados. No crees CRUD, pedidos, seguridad paralela o cliente HTTP propio. No cambies archivos B/C sin coordinación. Informa diff, pruebas ejecutadas, resultados reales y bloqueos Exx. Git e instalaciones requieren autorización de quien te asigna la tarea. Cierre interno 25/11/2026: no sacrifiques controles para aparentar terminado.
+> Inspecciona el repositorio. Lee docs/EV3/COORDINACION.md, CONTRATOS.md, PRUEBAS.md y esta guía. Implementa únicamente la tarea A asignada, conservando frontend y contratos. Antes de editar indica archivos e interfaces afectados. No crees CRUD, pedidos, seguridad paralela o cliente HTTP propio. No cambies archivos B/C sin coordinación. Informa diff, pruebas ejecutadas, resultados reales y bloqueos Exx. Git e instalaciones requieren autorización de quien te asigna la tarea. El25/11 es un hito histórico: no sacrifiques controles para aparentar terminado ni copies contratos anteriores incompatibles con v2.

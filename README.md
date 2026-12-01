@@ -1,6 +1,17 @@
-# Huerto Hogar React — EV2 FullStack II
+# HuertoHogar — EV3 FullStack II
 
-> **Planificación vigente EV3:** consultar [docs/EV3/README.md](docs/EV3/README.md) para alcance esencial, coordinación, contratos, pruebas y tres rutas independientes. **Cierre interno: 25/11/2026; entrega docente por confirmar.** La descripción EV2 siguiente se conserva como antecedente del frontend existente; la documentación EV3 no acredita funcionalidades ya implementadas.
+Base React existente + backend Spring/MySQL. **Corte C4 del01/12/2026:** clientesauth/órdenes ycontratos deentrega listos, conVite/proxy/Edge reales sobrecatálogo/auth/órdenesDEMO/Swagger. **78 controles backend aprobados**; frontend327aprobadas/6fallidas/333. App/AuthProvider/carrito siguen pendientesB; no es cierreEV3.
+
+- [Contrato vigente y reparto A/B/C](docs/EV3/CONTRATOS.md). Felipe asume C.
+- [Arranque vigente y secretos privados](docs/EV3/ARRANQUE-C2.md), con Compose/requisitos deC1.
+- [Resultados C4](docs/EV3/C4-RESULTADOS.md), [interfaces paraA/B](docs/EV3/ENTREGA-C4.md) y [aporte documental](docs/EV3/APORTE-ERS-INTEGRACION-C4.md). MySQLtest/Vite/Spring/Edge temporales cerrados; volumen conservado. C1/C0/C2/C3 históricos.
+- [Índice EV3](docs/EV3/README.md).
+
+La suite completa mantiene seis fallos de App pendientes de composiciónB; build no demuestra integración visual. No tocar bases o servicios de otros proyectos. Sin commit/push automático. El plazo docente sigue por confirmar;25/11 es histórico.
+
+## Antecedentes del frontend EV2
+
+Los apartados siguientes describen la base anterior, no requisitos o funciones nuevas de EV3.
 
 Proyecto frontend para la Evaluación Parcial 2 de Desarrollo FullStack II.
 

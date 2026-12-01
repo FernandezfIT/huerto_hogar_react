@@ -1,51 +1,64 @@
-// Implementacion temporal para la Ruta B.
-// C reemplazara este modulo por la version oficial con la misma interfaz.
+import { ApiError, getCsrfToken, request, resetCsrfToken } from './httpClient'
+import { beginAuthTransition, endAuthTransition, getAuthGeneration, invalidateAuth, isAuthTransitionInProgress } from './authEvents'
+import { assertAuthGeneration, authBusy, beginProtectedRead, identity, invalidResponse } from './serviceContracts'
 
-import { clearAccessToken, getAccessToken, setAccessToken } from './tokenStore.js'
-import { request } from './httpClient.js'
+export function getCsrf(options) { return getCsrfToken(options) }
+export function isAuthBusy() { return isAuthTransitionInProgress() }
 
-const USUARIOS_DEMO = [
-  { id: 1, username: 'admin', rol: 'ADMIN' },
-  { id: 2, username: 'cliente', rol: 'CLIENTE' },
-]
-
-export async function login(username, password) {
-  if (typeof username !== 'string' || username.trim() === '') {
-    throw new Error('Usuario invalido.')
-  }
-
-  if (typeof password !== 'string' || password === '') {
-    throw new Error('Contrasena invalida.')
-  }
-
-  // Simulacion controlada hasta que C entregue el endpoint real.
-  const usuario = USUARIOS_DEMO.find((item) => item.username === username.trim())
-
-  if (!usuario || password !== 'demo123') {
-    throw new Error('Credenciales incorrectas.')
-  }
-
-  setAccessToken(`token-demo-${usuario.username}`)
-  return usuario
+function uncertain(error) {
+    return error?.name === 'AbortError' || error?.kind === 'network' || error?.kind === 'protocol' || error?.status >= 500
 }
 
-export async function getMe() {
-  const token = getAccessToken()
-
-  if (!token) {
-    throw new Error('No autenticado.')
-  }
-
-  const username = token.replace('token-demo-', '')
-  const usuario = USUARIOS_DEMO.find((item) => item.username === username)
-
-  if (!usuario) {
-    throw new Error('No autenticado.')
-  }
-
-  return usuario
+async function mutate(path, { body, signal, auth = false, changesIdentity = false, logout = false }) {
+    signal?.throwIfAborted()
+    const ticket = beginAuthTransition()
+    if (ticket === null) throw authBusy()
+    const generation = getAuthGeneration()
+    let dispatched = false
+    let notification
+    if (changesIdentity) resetCsrfToken()
+    try {
+        await getCsrfToken({ signal })
+        signal?.throwIfAborted()
+        assertAuthGeneration(generation)
+        dispatched = true
+        const data = await request(path, { method: 'POST', body, signal, auth })
+        assertAuthGeneration(generation)
+        if (logout) {
+            if (data !== undefined) throw invalidResponse()
+            notification = 'logout'
+            return undefined
+        }
+        return identity(data)
+    } catch (error) {
+        if (dispatched && (signal?.aborted || uncertain(error))) notification = 'auth_no_confirmada'
+        throw error
+    } finally {
+        if (changesIdentity || notification) resetCsrfToken()
+        endAuthTransition(ticket)
+        if (notification) invalidateAuth({ reason: notification })
+    }
 }
 
-export function logout() {
-  clearAccessToken()
+export async function login(credentials, { signal } = {}) {
+    if (typeof credentials?.username !== 'string' || typeof credentials?.password !== 'string') {
+        throw new ApiError('Se requieren username y password.', { codigo: 'ENTRADA_INVALIDA', kind: 'protocol' })
+    }
+    return mutate('/auth/login', { body: { username: credentials.username, password: credentials.password }, signal, changesIdentity: true })
+}
+
+export async function getMe({ signal } = {}) {
+    const generation = beginProtectedRead()
+    const data = await request('/usuarios/me', { signal, auth: true })
+    assertAuthGeneration(generation)
+    return identity(data)
+}
+
+export function renovar({ signal } = {}) {
+    return mutate('/auth/renovar', { signal, auth: true })
+}
+
+export function logout({ signal } = {}) {
+    // Público por autorización: también debe limpiar una cookie vencida. CSRF sigue obligatorio.
+    return mutate('/auth/logout', { signal, changesIdentity: true, logout: true })
 }
