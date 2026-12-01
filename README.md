@@ -1,5 +1,7 @@
 # HuertoHogar — EV3 FullStack II
 
+> **Preparación local posterior a C4:** A+B+C incorporados por Git en `integration/ev3-c-local`, sin push. **No integración funcional cerrada:** siguen seis fallos App y adaptaciones B pendientes. [Estado exacto, commits y próximos pasos](docs/EV3/INTEGRACION-LOCAL-2026-12-01.md).
+
 Base React existente + backend Spring/MySQL. **Corte C4 del01/12/2026:** clientesauth/órdenes ycontratos deentrega listos, conVite/proxy/Edge reales sobrecatálogo/auth/órdenesDEMO/Swagger. **78 controles backend aprobados**; frontend327aprobadas/6fallidas/333. App/AuthProvider/carrito siguen pendientesB; no es cierreEV3.
 
 - [Contrato vigente y reparto A/B/C](docs/EV3/CONTRATOS.md). Felipe asume C.

@@ -1,4 +1,6 @@
-# HuertoHogar EV3 — contrato v2 y C4 verificado
+# HuertoHogar EV3 — contrato v2 y preparación de integración local
+
+> **Posterior a C4:** [A+B+C incorporados por Git localmente](INTEGRACION-LOCAL-2026-12-01.md), sin push ni cierre funcional. Se conservaron servicios C4 y archivos B; la adaptación de sus consumidores y el backend de carrito siguen pendientes.
 
 **30/11/2026. Felipe asume Ruta C.** El cierre interno antiguo del25/11 no es una fecha futura; plazo docente real por confirmar.
 
@@ -6,7 +8,7 @@
 
 1. [CONTRATOS.md](CONTRATOS.md): fuente única de API, permisos, cookies/CSRF, entorno y reparto.
 2. [COORDINACION.md](COORDINACION.md): propiedad y dependencias.
-3. [C4-RESULTADOS.md](C4-RESULTADOS.md), [ENTREGA-C4.md](ENTREGA-C4.md): estado actual y consumo paraA/B. C1/C0/C2/C3 conservan evidencia histórica.
+3. [INTEGRACION-LOCAL-2026-12-01.md](INTEGRACION-LOCAL-2026-12-01.md): estado actual de preparación Git. [ENTREGA-C4.md](ENTREGA-C4.md): consumo paraA/B. [C4-RESULTADOS.md](C4-RESULTADOS.md) y C1/C0/C2/C3 conservan sus cortes históricos.
 4. [ARRANQUE-C2.md](ARRANQUE-C2.md)+[SWAGGER-C3.md](SWAGGER-C3.md): secretos, perfiles y nuevo requisito de navegador para integración.
 5. Ruta asignada: [A](RUTA-A-CATALOGO.md), [B](RUTA-B-CARRITO-INTERFAZ.md), [C de Felipe](RUTA-C-BACKEND-JWT.md).
 6. [PRUEBAS.md](PRUEBAS.md), [auditoría de los cinco originales](AUDITORIA-HUERTOHOGAR-EV3-2026-11-30.md) y [decisiones de alcance](AJUSTES-HUERTOHOGAR-EV3-2026-11-30.md).
