@@ -1,0 +1,3 @@
+# Wrapper portable sin normalizar masivamente los archivos existentes.
+backend/mvnw text eol=lf
+backend/mvnw.cmd text eol=crlf

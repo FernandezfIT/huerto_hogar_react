@@ -1,0 +1,42 @@
+name: huertohogar-ev3
+
+# Sólo MySQL; Spring y Vite se ejecutan en el equipo. Ningún volumen externo.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${HH_DEV_ROOT_PASSWORD:?Configura credenciales privadas de desarrollo}
+      MYSQL_DATABASE: huerto_hogar_dev
+      MYSQL_USER: huerto_dev
+      MYSQL_PASSWORD: ${HH_DEV_DB_PASSWORD:?Configura credenciales privadas de desarrollo}
+    ports:
+      - "127.0.0.1:${HH_MYSQL_DEV_PORT:-3310}:3306"
+    volumes:
+      - mysql-dev-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP --host=127.0.0.1 --user=\"$$MYSQL_USER\" --database=\"$$MYSQL_DATABASE\" --execute='SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+  mysql-test:
+    profiles: [test]
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${HH_TEST_ROOT_PASSWORD:?Configura credenciales privadas de pruebas}
+      MYSQL_DATABASE: huerto_hogar_test
+      MYSQL_USER: huerto_test
+      MYSQL_PASSWORD: ${HH_TEST_DB_PASSWORD:?Configura credenciales privadas de pruebas}
+    ports:
+      - "127.0.0.1:${HH_MYSQL_TEST_PORT:-3311}:3306"
+    volumes:
+      - mysql-test-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP --host=127.0.0.1 --user=\"$$MYSQL_USER\" --database=\"$$MYSQL_DATABASE\" --execute='SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+volumes:
+  mysql-dev-data:
+  mysql-test-data:

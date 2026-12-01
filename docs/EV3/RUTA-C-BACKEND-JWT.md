@@ -1,100 +1,130 @@
-# Ruta C — backend, usuarios BD y JWT
+# HuertoHogar — Ruta C de Felipe, versión2
 
-> **Cierre interno: 25/11/2026.** Objetivos intermedios: base compartida el 18/11, primer login contra BD el 20/11, permisos e integración el 22/11 y pruebas de arranque el 24/11. Fecha docente por confirmar.
+**01/12/2026.** [C4 implementado/verificado](C4-RESULTADOS.md): authService/orderService yentregaA/B, módulos reales porVite/proxy/Edge.78backendaprobados; frontend327/6/333. UI/carritoB pendientes. [Entrega](ENTREGA-C4.md)+[arranque C2](ARRANQUE-C2.md).
 
-Leer [coordinación](COORDINACION.md), [contratos](CONTRATOS.md) y [pruebas](PRUEBAS.md). JWT es obligatorio. No implementar la antigua sesión con cookie y CSRF ni agregar refresh tokens.
+**Contrato vigente:** [CONTRATOS.md](CONTRATOS.md).
 
-## Entregable y propiedad
+## 1. Tu responsabilidad
 
-Entregar backend compartido, MySQL/Flyway, cuentas y roles persistidos, login JWT, autorización, cliente HTTP común e instrucciones de arranque. No desarrollar todas las vistas, pruebas y documentación de los demás.
+Entregar la base compartida, entorno MySQLlocal, Flyway, cuentas/JWT/cookies/CSRF, autorización, HTTP/proxy, Swagger y API de órdenes demo. B es dueño del carrito **también en backend**; A conserva su catálogo existente. No asumir el trabajo completo de A/B.
 
-**Archivos propios:** `backend/pom.xml`, Wrapper, paquetes config/shared/security/usuarios y sus tests; `V3__usuarios_roles.sql` si la reserva sigue libre; HTTPclient/tokenStore/authService/userService; proxy Vite; instrucciones de ejecución. A administra catálogo/V1/V2 y B App/navbar/authUI/carrito.
+Cambios respecto de tu guía anterior:
 
-## C1 — verificar entorno y entregar scaffold
+- DockerCompose local **sí** está elegido para MySQL.
+- JWTcookieHttpOnly+CSRF y restauración tras recarga, no token exclusivo en memoria con pérdida de login.
+- Roles ADMIN/VENDEDOR/CLIENTE; no basta ADMIN/CLIENTE/INVITADO.
+- Órdenes demo sólo lectura, sin compra; sin CRUDproductos/usuarios.
+- Swagger es obligatorio para esta entrega.
+- Migraciones reservadas: A V1/V2; C V3usuarios y V4órdenesdemo; B V5carrito, previa inspección de cualquier esquema ya aplicado.
 
-1. Inspeccionar la copia actual y cualquier backend creado por compañeros. No generar otro si existe uno compatible.
-2. Registrar Java, Node/npm, servidor MySQL nativo, puertos y sistema operativo realmente usados. Tener el cliente mysql no acredita que el servidor esté listo.
-3. Preparar `backend/`, paquete `cl.huertohogar.backend` y Maven Wrapper completo. Mantener Java21/Boot4.0.9 según contrato; comprobar resolución y compilación antes de declarar compatibilidad. No modificar el frontend ni su lock para crear el backend.
-4. Dependencias gestionadas por Boot: MVC, JPA, Validation, MySQL, Security, Resource Server, JOSE y tests; integración Flyway compatible y soporte MySQL. No copiar versiones transitivas de ejemplos antiguos ni Springfox.
-5. Variables externas, perfiles demo/test y escucha en loopback. Verificar disponibilidad antes de usar puertos o nombres de BD; no detener servicios ajenos.
-6. Crear errores compartidos y respuestas JSON. Entregar scaffold compilable a A (E01) antes de terminar toda la autenticación.
-7. No agregar OpenAPI, JAR con SPA ni infraestructura adicional: no son parte del mínimo.
+## 2. Preparación Git — completada con autorización explícita
 
-**Aceptación:** base común compilable y destinos claros para A. Un pom escrito no acredita compilación; registrar comando y resultado.
+Felipe autorizó fetch, creación de rama y merge con commit local. Ejecutado sin conflictos:
 
-## C2 — Flyway, BDdev/test y semillas
+- Rama activa: `feature/ev3-c-plataforma-jwt`.
+- Commit: `6fd1c169c2b8ef58cc2a38ce8b20733f1a86e41d`.
+- Padres: main `1e878534fd38718d0e728d8164b6aa954f317283` y A `a815bf7076a9050d0c0a010b9d0e02e440e59624`.
+- Árbol limpio;main/develop intactos;sinpush ni cierrePR. No se ejecutaron pruebas o implementaciónnueva.
+- Las diferencias respecto aA son README y documentación preservada de main;los28archivos de avanceA quedan incorporados. No repetir esta preparación.
 
-1. Preparar BD y usuario propios para desarrollo y pruebas. Configurar DB_URL/DB_USER/DB_PASSWORD externamente; nunca secretos en el repositorio.
-2. Flyway será el único mecanismo de esquema; Hibernate usa validate. A aporta V1/V2; C revisa tipos/FK y aporta V3 para usuarios/roles.
-3. Confirmar versiones libres. No editar migraciones aplicadas, usar DROP/clean/reset ni reutilizar una BD de otro trabajo.
-4. Crear roles ADMIN/CLIENTE/INVITADO y usuarios con username único y FK a un rol.
-5. Crear cuentas demo solo para Admin y Cliente mediante inicializador restringido al perfil demo. Leer credenciales externas, usar PasswordEncoder adaptativo y crear únicamente cuentas ausentes. No claves claras en SQL ni reset de contraseñas al reiniciar.
-6. No crear cuenta Invitado, visitante persistido o usuario por cada GET.
-7. Aplicar migraciones en MySQLtest nativo; verificar tablas, semillas y restricciones. Un segundo arranque no debe duplicar datos. A verifica su catálogo.
-8. Entregar configuración y comandos de pruebas a A. La limpieza se limita a datos de BDtest; nunca dev. H2 o mocks no acreditan MySQL.
+### Registro de la preparación acordada — ya ejecutada
 
-**Aceptación E02:** esquema real compatible y cuentas con hash. Las credenciales no se publican en la documentación.
+Situación auditada:
 
-## C3 — login contra BD y emisión JWT
+- Main local/remoto: `1e878534fd38718d0e728d8164b6aa954f317283`.
+- A: `feature/ruta-a-catalogo-api`, `a815bf7076a9050d0c0a010b9d0e02e440e59624`, PR#5 abierta hacia develop.
+- Main local limpio. Develop local antiguo, no usarlo como base sin revisión.
 
-1. Implementar repositorio/UserDetailsService o adaptador equivalente que consulte usuarios BD. AuthenticationManager verifica credenciales usando PasswordEncoder.
-2. Login JSON exacto del contrato. Rol e identidad vienen del servidor, no de campos adicionales enviados por React. Usuario inexistente y contraseña incorrecta devuelven 401 sin token/hash.
-3. Usar JwtEncoder/NimbusJwtEncoder y Resource Server/JwtDecoder. No filtro JWT artesanal ni servidor OAuth externo.
-4. Fijar HS256 y clave aleatoria externa de al menos 32 bytes. Documentar formato Base64 y validar longitud decodificada; no contraseña humana o variable VITE_.
-5. Emitir sub/iat/exp/iss/aud/roles según contrato. Exigir exp con vida de 30 minutos y validar firma, algoritmo, tiempos, issuer y audience. Documentar tolerancia temporal.
-6. Convertir roles explícitamente a ROLE_ADMIN/ROLE_CLIENTE. JWT firmado no es cifrado: no incluir claves o datos privados.
-7. Ejecutar T06/T07/T08 con BD y encoder/decoder reales. Un token hardcodeado o un helper jwt() que omite criptografía no demuestran esta integración.
+Propuesta:
 
-**Aceptación E05 inicial:** ambos usuarios autentican contra BD y reciben JWT verificable. Sin registro, CRUD o refresh.
+1. Volver a comprobar status y referencias actuales.
+2. Fetch de origin si Felipe lo autoriza.
+3. Crear `feature/ev3-c-plataforma-jwt` desde el main actualizado de forma segura.
+4. Incorporar A mediante merge normal en **esa rama**, preservando la documentación de main y el trabajo del compañero. Requiere autorización del merge/commit; no cherry-pick por defecto ni force.
+5. Si aparece divergencia, cambios locales, un conflicto o una actualización remota distinta de la auditada, detenerse y revisar. No reset/stash/descarte automático.
+6. No actualizar main/develop remotos ni cerrar la PR#5 o hacer push por iniciativa.
 
-## C4 — permisos de servidor y errores
+Ese merge sólo combina fuentes. A tiene dependencias pendientes; **no se presenta como integración funcional validada**.
 
-1. GET de catálogo/detalle/categorías públicos también para autenticados; POST de login público. No permitAll general a toda la API.
-2. `/usuarios/me` requiere JWT. Derivar principal validado y consultar cuenta BD para la respuesta segura; no aceptar identidad desde React.
-3. GET `/usuarios` solo para Admin si se confirma la lista propuesta. Devolver id/username/rol, nunca hash/secretos. Cliente recibe 403 y anónimo 401.
-4. Proteger por método/ruta y denegar operaciones fuera del contrato. No crear escrituras de productos o usuarios por comodidad.
-5. Configuración stateless sin formLogin, Basic, sesión o cookie de autenticación. Bearer solo en header. Desactivar CSRF bajo esas condiciones; si se incorporan cookies credenciales hay que revisar la decisión.
-6. EntryPoint y AccessDeniedHandler responden JSON, no redirects HTML. ControllerAdvice no cubre todos los filtros; no exponer SQL/stacktrace.
-7. Ejecutar T09–T14 atravesando filtros/decoder reales. Token alterado o expirado debe rechazarse aunque React muestre una identidad antigua.
+## 3. C1 — base y primera lectura
 
-**Aceptación E06:** autorización real comprobable, no solamente un guard visual.
+### Antes de escribir
 
-## C5 — interfaces compartidas de frontend
+- Leer contrato v2 y revisar los archivos que realmente hay en la rama de trabajo.
+- Registrar Java/Node/npm/Docker/Compose y puertos; no asumir disponibilidad de MySQL por tener Docker instalado.
+- Comprobar puertos candidatos8085/3310/3311/5173 sin detener procesos ajenos.
+- Conservar frontend, package-lock y V1/V2 de A. No actualizar masivamente dependencias o regenerar React.
 
-1. Entregar tokenStore en memoria con get/set/clear/subscribe/invalidate según contrato. Sin localStorage, sessionStorage o cookies.
-2. Entregar request/ApiError: prefijo relativo /api/v1, JSON/204/error/red/protocolo/cancelación, credentials omit y Bearer solo para auth=true.
-3. Un 401 protegido invalida autenticación; un 403 no borra una sesión Cliente válida. No reintentos automáticos, JWT por URL o body en GET.
-4. authService.login guarda token únicamente después de validar la respuesta y devuelve identidad; getMe requiere auth; logout invalida localmente sin endpoint artificial.
-5. userService.getUsers consume el GET protegido. Entregar interfaces a B antes del acabado visual; A consume el mismo cliente HTTP.
-6. B conecta AuthProvider y RequireAdmin. C no modifica App en paralelo. Verificar juntos login/logout y diferencias entre 401 y 403.
-7. Proxy Vite `/api` hacia Spring sin borrar el prefijo. Mantener hostname coherente y loopback. No abrir CORS general para esconder un error de configuración.
+### Entrega
 
-**Aceptación E04/E05/E06:** interfaces disponibles y verificadas contra API real. Si faltan vistas, mostrar peticiones reales, no inventar que la UI ya funciona.
+- Backend Java21/MavenWrapper/SpringBoot4.0.9 según lo acordado, con resolución real de dependencias. No cambiarlo para copiar una receta sin comunicarlo.
+- JPA/Validation/MySQL/Flyway y módulos de seguridad/JOSE/pruebas requeridos. Registrar versiones efectivas de SpringSecurity y springdoc.
+- Compose propio de HuertoHogar para MySQLdev y test aislado. Plantillas sin credenciales reales, volumen dev persistente y binding loopback.
+- Configuración dev/test y variables externas. No creer que Spring hereda automáticamente el `.env` de Compose.
+- ErroresJSON y clienteHTTP con firma compatible con productService de A.
+- Proxy `/api` sin quitar prefijo. B monta CatalogProvider; C no edita App simultáneamente.
+- Probar el primer GET contra MySQLtest con A y preparar T01. Un repositorio mock o una compilación no acredita conexión de negocio.
 
-## C6 — instrucciones de arranque y cierre
+**Salida observable:** backend compilable; catálogoMySQL consultable por HTTP; schema/semilla sin duplicación y cliente común entregado. Para servicios, credenciales e instalaciones se requiere el permiso correspondiente; no arrancarlos sólo por leer esta guía.
 
-La documentación de ejecución producida durante la implementación debe permitir a otro integrante:
+## 4. C0 — prueba de seguridad antes de extender auth
 
-1. Consultar requisitos y versiones realmente probadas, crear BDdev/test propias y configurar usuario dedicado.
-2. Configurar variables del contrato sin valores reales; generar la clave aleatoria Base64 y exportarla en su shell. No asumir que Spring carga .env automáticamente.
-3. Compilar, probar y arrancar backend con Wrapper y perfil correcto. Incluir equivalentes Windows/Linux y marcar qué sistema se probó realmente.
-4. Arrancar frontend mediante npm y comprobar proxy/puertos. No instalar servicios automáticamente.
-5. Verificar catálogo, ambos logins, permisos, carrito y reinicio; sin nube ni contenedores.
-6. Ejecutar tests en BDtest sin destruir dev y registrar resultados observados.
-7. Comprender que logout no revoca copias del token y recarga pierde autenticación. HTTP en loopback con datos ficticios no demuestra seguridad TLS de producción.
+El contrato v2 incluye una advertencia verificada: el DSL habitual de ResourceServer puede excluirCSRF en peticiones reconocidas como bearer. Si el resolver extrae de cookie, «CSRF activado» no demuestra protección.
 
-C consolida evidencia aportada por A/B, no la inventa ni absorbe todos sus tests. Antes del 25/11, otro integrante debe seguir las instrucciones y registrar el resultado. En el cierre solo se reparan defectos críticos, sin nuevas funciones.
+**Ejecutado:**36 casos C0 +2 unitarias existentes, sin fallos/errores/omitidas. Boot4.0.9/Security7.0.8, HTTP y JWT reales; sin BD, mocks de identidad o decoder. La fábrica `security/cookie/CookieJwtSecurityFactory` no está autoactivada. Conservar estos criterios al integrarla en C2:
 
-## Checklist C — previo al 25/11
 
-- [ ] Base compila y Flyway/MySQLdev/test son coherentes, sin servicios ajenos afectados.
-- [ ] Roles BD y dos cuentas con hash; Invitado anónimo sin cuenta/token.
-- [ ] Firma, exp, algoritmo, issuer, audience y roles correctos; sin secretos en repo.
-- [ ] /me protegido y lista Admin propuesta autorizada en servidor.
-- [ ] Interfaces HTTP/memoria entregadas e integración con B verificada.
-- [ ] T06–T14 registrados y arranque seguido por un compañero.
-- [ ] Explicación credenciales→BD/hash→JWT→decoder→permiso y revisión cruzada.
+- Validación por componentes JWT mantenidos de Spring, sin criptografía ni filtro JWT artesanal.
+- Resolver/converter cookie y configuración que no introduzca el ignoreCSRF detectado.
+- CookieJWT válida y petición mutante sin cabeceraCSRF →403 sin escritura.
+- CookieJWT inválida/vencida →401 en recurso protegido; CSRF no válido puede ser rechazado antes con403. Registrar código del error, no adivinar por el status.
+- Bootstrap público, login y logout protegidos; una cookie vieja no bloquea volver a iniciar sesión o limpiar el navegador.
+- ErrorJSON en filtros, autorización y CSRF, no sólo ControllerAdvice.
+- Una sola instalación del filtro; contexto por petición y cicloCSRF que soporte cargas concurrentes.
 
-## Instrucción reutilizable para agente de Ruta C
+**Si falla:** documentar el bloqueo y corregir/revisar con Felipe antes de conectar escrituras del carrito. No desactivarCSRF, no aceptar JWT sin verificar ni afirmar que la configuración está probada por parecerse a un ejemplo.
 
-> Lee docs/EV3/COORDINACION.md, CONTRATOS.md, PRUEBAS.md y esta guía. Inspecciona el estado actual e implementa únicamente la tarea C asignada. Reutiliza el backend existente si corresponde; no otro frontend, CRUD, pedidos, sesión cookie, refresh o filtro JWT casero. No alteres datos/servicios ajenos, migraciones aplicadas ni contratos sin coordinación. Mantén secretos externos y autorización de servidor. Entrega diff, comandos, resultados reales y bloqueos. Git e instalaciones requieren autorización específica. Cierre interno 25/11/2026: no desactives controles para aparentar finalización.
+## 5. C2 — cuentas, cookies y ciclo de autenticación
+
+**Implementado y probado:** V3+BCrypt12+DAOreal, cincoendpoints, cuenta vigente/rolBD porJWT y única cadena reutilizada.43 controles sinBD +17IT=60 aprobados; no son pruebas deUI/producción. Se conservan los criterios siguientes como aceptación; [detalle ejecutado](C2-RESULTADOS.md).
+
+- Roles y cuentas demo persistidos, PasswordEncoder y credenciales externas. Sin contraseñas SQL ni reinicios que reseteen claves.
+- JWT HS256/issuer/audience/exp y roles validados. Clave externa aleatoria; no VITE_ ni archivos públicos.
+- Cookieauth HttpOnly, SameSite y origen/Path coherentes. ExcepciónSecurefalse sólo para DEMOloopback explícita, no producción.
+- Endpoints `GET /auth/csrf`, `POST /auth/login`, `GET /usuarios/me`, `POST /auth/renovar`, `POST /auth/logout`.
+- Renovación sólo con JWT vigente y CSRF; preservar límite absoluto de sesión. Vencido exige login.
+- No devolver JWT a React para que lo persista. B inicia recuperando identidad; el carrito se consulta sólo después de conocer la cuenta autorizada.
+- Logout limpia cookies/estado visible; documentar que no revoca una copia externa delJWT.
+
+**Salida observable:** los tres roles autentican contra BD; recargar conserva identidad válida; expiración, renovación y logout respetan el contrato y sus límites.
+
+## 6. C3 — permisos, órdenes demo y Swagger
+
+**Implementado y probado:** V4 aplicada sin cambiarV1/V2/V3, dosórdenes/treslíneas, sóloGET, Swagger/spec/assetsAdmin y13IT C3 (incluye1navegador) aprobados.47 controles sinBD+30IT=77backend. Se comprobó enEdge la respuesta403sinCSRF conJWTválido y200alrestaurar/rotarCSRF. No UIloginApp/Vite/proxy/HTTPS todavía; ver [límites exactos](C3-RESULTADOS.md).
+
+- Restringir recursos por método/ruta; denegar lo que no esté previsto. No permitAll general.
+- A conserva catálogo público. B usa identidad validada para el carrito propio de Cliente/Admin; Vendedor no tiene ese permiso.
+- C implementa GETlista/detalle de órdenes demo sóloAdmin/Vendedor; ClienteforzandoURL recibe403 y anónimo401.
+- V4 con datos ficticios identificados comoDEMO. No checkout, API de creación de órdenes ni descuentos.
+- Swagger con los endpoints reales; UI/spec protegidos paraAdmin y accesibles desde el mismo origen, con proxy de sus recursos.
+- Probar TryItOut sin exponer JWT ni eliminar CSRF. Los ejemplos de documentación no sustituyen respuestas reales.
+
+**Salida observable:** matriz de permisos comprobable también por llamadas directas; Swagger útil y órdenesdemo legibles sin fingir una compra.
+
+## 7. C4 — interfaz compartida y entrega al equipo
+
+**Implementado/verificado enparteC:** clientes ytransporte, DTO/errores/generaciones/exclusión,32unitariasJSnuevas y1ITrealVite/Edge/proxy. AportesERS/integración/CSVExcel/manual con capturaSwagger real. No aceptaciónporcompañero/ERStotal/manualApp ni carrito. [Interfaces paraB](ENTREGA-C4.md), [aporte documental](APORTE-ERS-INTEGRACION-C4.md).
+
+- C mantiene request/authService/orderService; B cartService/AuthProvider/guards/vistas.
+- Conservar la firma que A ya usa; cambiar al transporte cookie/CSRF acordado, no exigir que A cree otro HTTPwrapper.
+- Si cambian datos/firmas/estados, comunicarlo antes de generar consumidores.
+- C entrega ejemplosJSON reales, errores, variables sin valores y comandos de arranque observados.
+- B integra App/providers/navbar; A verifica catálogo; cada autor registra sus pruebas.
+- Felipe autorizó las pruebas críticas necesarias sin el antiguo tope de quince definiciones. Mantener regresión, build/lint y compilación como controles; no inventar porcentajes ni duplicar casos para inflar cifras.
+- Completar aportes C para ERS/APIExcel/manual/integración. Otro integrante debe seguir README; registrar qué SO se probó.
+
+## 8. Punto de comienzo
+
+**C4 cerrado en suparteC:** [resultados](C4-RESULTADOS.md) y [entrega A/B](ENTREGA-C4.md). Siguiente trabajo sólo por petición: coordinar incorporación deA/B yvalidar UI/carrito/ownership. Bmantiene carritocompleto/App/navbar/guards yseisfallosApp. Vite/proxy yclientes síprobados enEdge; Appnocompuesta. No inventarC5, absorberB, repetir cortes, regenerar secretos, editarV3/V4aplicadas, publicarGit o arrancarservicios poriniciativa.
+
+El plazo real de entrega y la disponibilidad actual todavía deben confirmarse. No prometer una fecha tomando el25/11 como objetivo futuro ni convertir esta guía en horas obligatorias para Felipe.
