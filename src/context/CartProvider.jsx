@@ -31,10 +31,14 @@ function cartReducer(state, action) {
       }
 
       // Ya estaba en el carrito: se incrementa sin pasar del stock disponible.
+      const currentQuantity = Number.isInteger(existing.cantidad) && existing.cantidad > 0
+        ? existing.cantidad
+        : 0
+
       return {
         items: state.items.map((item) =>
           item.id === product.id
-            ? { ...item, cantidad: Math.min(item.cantidad + 1, max) }
+            ? { ...item, cantidad: Math.min(currentQuantity + 1, max) }
             : item,
         ),
       }
@@ -42,11 +46,18 @@ function cartReducer(state, action) {
 
     case 'INCREASE_QUANTITY': {
       return {
-        items: state.items.map((item) =>
-          item.id === action.id
-            ? { ...item, cantidad: Math.min(item.cantidad + 1, getMaxQuantity(item)) }
-            : item,
-        ),
+        items: state.items.map((item) => {
+          if (item.id !== action.id) {
+            return item
+          }
+
+          const currentQuantity = Number.isInteger(item.cantidad) && item.cantidad > 0
+            ? item.cantidad
+            : 0
+          const max = getMaxQuantity(item)
+
+          return { ...item, cantidad: Math.min(currentQuantity + 1, max) }
+        }),
       }
     }
 
