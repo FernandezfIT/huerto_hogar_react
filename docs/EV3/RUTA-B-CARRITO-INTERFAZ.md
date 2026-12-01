@@ -1,5 +1,7 @@
 # HuertoHogar — Ruta B v2: carrito completo e interfaz
 
+> **Actualización 01/12:** Felipe asumió expresamente el pendiente de B e implementó API/BD/V5/cartService/RemoteCartProvider y UI, reutilizando la base B. **383 frontend/108 backend aprobados**, build375/lint correctos. [Resultados actuales](CARRITO-RESULTADOS.md), [manual](MANUAL-CARRITO.md). V5 aplicada e inmutable; recursos cerrados. Carrito resguardado en este commit local autorizado sobre a8c9ad40, sin push; consultar `git log -1`. La ruta siguiente conserva el diseño y cortes tempranos, no pendientes actuales; aceptación/documentos de equipo siguen pendientes.
+
 **30/11/2026. Dueño por confirmar.** [Contrato único](CONTRATOS.md) y [estado C1](C1-RESULTADOS.md).
 
 Esta ruta reemplaza la guía anterior. B ahora posee también backend/API/BD del carrito; C entrega plataforma y seguridad. No implementar pedidos o un JWT paralelo.
@@ -31,7 +33,7 @@ Esta ruta reemplaza la guía anterior. B ahora posee también backend/API/BD del
 ## B4 — composición y órdenes
 
 - B es editor de App/navbar. Montar providers de contrato; A ya entrega CatalogProvider.
-- Adaptar App.test.jsx a carga asíncrona y nuevos providers; actualmente seis casos fallan. No corregirlo con arrays productivos de fallback.
+- Adaptar App.test.jsx a carga asíncrona y nuevos providers; los seis fallos del corte C4 ya fueron corregidos en la adaptación UI posterior. No corregirlo con arrays productivos de fallback.
 - Retirar acceso a registro/checkout/compra simulada. Perfil de identidad sólo lectura.
 - Pantallas lista/detalle de órdenes usan orderService de C y aviso visibleDEMO. SóloAdmin/Vendedor.
 - No vieja lista de usuariosAdmin ni CRUDusuarios: no son necesarios para demostrar estos permisos.

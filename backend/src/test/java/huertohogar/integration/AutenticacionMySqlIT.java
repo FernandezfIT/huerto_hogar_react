@@ -224,10 +224,13 @@ class AutenticacionMySqlIT {
         assertEquals(200, external.call("GET", "/usuarios/me", null, null).statusCode());
     }
 
-    @Test void noSeHabilitaCrudDeUsuariosOProductosNiCarritoTodavia() throws Exception {
+    @Test void noSeHabilitaCrudDeUsuariosProductosORutasDeCarritoNoAcordadas() throws Exception {
         var b = new Browser(); b.login("ADMIN"); String csrf = b.csrf();
         var before = jdbc.queryForList("SELECT id, precio, stock FROM productos ORDER BY id");
-        for (String path : List.of("/productos", "/usuarios", "/carrito/lineas")) error(b.call("POST", path, csrf, "{}"), 403, "ACCESO_DENEGADO");
+        for (String path : List.of("/productos", "/usuarios", "/carrito", "/carrito/vaciar", "/carrito/lineas/FR001"))
+            error(b.call("POST", path, csrf, "{}"), 403, "ACCESO_DENEGADO");
+        error(b.call("PATCH", "/carrito/lineas/FR001", csrf, "{}"), 403, "ACCESO_DENEGADO");
+        error(b.call("POST", "/carrito/lineas", csrf, "{}"), 400, "ENTRADA_INVALIDA");
         error(b.call("GET", "/usuarios", null, null), 403, "ACCESO_DENEGADO");
         assertEquals(before, jdbc.queryForList("SELECT id, precio, stock FROM productos ORDER BY id"));
         assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM usuarios", Integer.class));

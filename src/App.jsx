@@ -1,10 +1,10 @@
-// Composición EV3: identidad real C4 + catálogo A. La API de carrito sigue
-// pendiente de B: no montar el carrito local legado como si fuese autenticado.
+// Composición EV3: identidad C4, catálogo A y carrito propio por API.
+// No montar el carrito local legado ni migrar storage a una cuenta.
 
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom"
 import { AuthProvider } from './context/AuthProvider'
 import { CatalogProvider } from './context/CatalogProvider'
-import { PendingCartProvider } from './context/PendingCartProvider'
+import { RemoteCartProvider } from './context/RemoteCartProvider'
 import MainLayout from './layouts/MainLayout'
 import CatalogPage from './pages/CatalogPage'
 import CategoriesPage from './pages/CategoriesPage'
@@ -71,9 +71,9 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <CatalogProvider>
-          <PendingCartProvider>
+          <RemoteCartProvider>
             <AppRoutes />
-          </PendingCartProvider>
+          </RemoteCartProvider>
         </CatalogProvider>
       </AuthProvider>
     </BrowserRouter>

@@ -1,6 +1,6 @@
 # Aporte al manual — Swagger protegido y App real
 
-> Figura1 corresponde al corteC4/Swagger; Figura2 y pasos siguientes añaden la [validación App real posterior](APP-REAL-RESULTADOS.md), autorizada porFelipe. No carritoCRUD o manual colectivo final.
+> Figura1 corresponde al corteC4/Swagger; Figura2 añade la [validación App anterior al carrito](APP-REAL-RESULTADOS.md). **[Figura3 y pasos del carrito real](MANUAL-CARRITO.md)** corresponden al bloque posterior ya implementado/verificado. Estos aportes no son el manual colectivo final.
 
 **01/12/2026. Windows / Edge158.0.4370.45.** Captura automatizada real contra Spring/MySQLtest a través delproxyVite. No es una maqueta, pantallaApp o prueba de AuthProvider/carrito deB.
 

@@ -7,7 +7,7 @@ import { discountPercent, priceForDisplay } from '../utils/catalog'
 import { formatCurrency } from '../utils/formatCurrency'
 
 function ProductDetailPage({ idDelProducto }) {
-    const { addItem } = useCart()
+    const { addItem, canAdd = true, canOpen = true } = useCart()
     const navigate = useNavigate()
     const [imagenRota, setImagenRota] = useState(false)
     // estado de la carga del producto, guarda el id al que pertenece
@@ -192,6 +192,7 @@ function ProductDetailPage({ idDelProducto }) {
                         <Button
                             variant="success"
                             size="lg"
+                            disabled={!canAdd}
                             onClick={() => addItem(producto)}
                             aria-label={`Agregar ${producto.nombre} al carrito`}
                         >
@@ -202,6 +203,7 @@ function ProductDetailPage({ idDelProducto }) {
                     <p className="mt-3 mb-0">
                         <Button
                             variant="outline-secondary"
+                            disabled={!canOpen}
                             onClick={() => navigate('/carrito')}
                         >
                             Ver carrito

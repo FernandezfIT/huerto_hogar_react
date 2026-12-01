@@ -6,7 +6,7 @@
   App cambia de vista con estado.
 */
 
-import { Alert } from 'react-bootstrap'
+import { Alert, Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import CartSummary from '../components/CartSummary'
 import { useCart } from '../hooks/useCart'
@@ -22,6 +22,25 @@ function CartPage() {
       <Alert variant="warning">{cart.message}</Alert>
       <p>No se recuperan ni migran carritos antiguos de localStorage. La API determinará el carrito propio y sus importes.</p>
       <Link to="/catalogo">Volver al catálogo</Link>
+    </section>
+  )
+
+  if (cart.source === 'api') return (
+    <section className="py-4">
+      <h1 className="h3">Carrito de compras</h1>
+      <p>Carrito propio confirmado por API. No se migra ni borra el localStorage antiguo.</p>
+      <Button variant="outline-secondary" disabled={cart.busy} onClick={() => { void cart.refresh() }}>Consultar carrito</Button>
+      {!cart.hasSnapshot ? <p role="status">{cart.status === 'error' ? 'No hay contenido confirmado disponible.' : 'Cargando carrito...'}</p> : <>
+        {cart.busy ? <p role="status">Esperando confirmación del servidor; importes anteriores sin actualizar.</p> : null}
+        {cart.needsRefresh ? <p>Última instantánea confirmada; actualiza antes de otra acción.</p> : null}
+        {cart.advertencias.map((warning, index) => <Alert key={index} variant="warning">{warning}</Alert>)}
+        <CartSummary cart={items} onIncreaseQuantity={increaseQuantity} onDecreaseQuantity={decreaseQuantity}
+          onRemoveFromCart={removeItem} onClear={clearCart} onSetQuantity={cart.setQuantity}
+          busy={cart.busy || cart.needsRefresh} confirmedTotal={total} />
+        <p>Total orientativo: <strong>{formatCurrency(total)}</strong></p>
+      </>}
+      <Alert variant="warning">Compra no implementada en esta entrega. No se reserva ni descuenta stock.</Alert>
+      <Link to="/catalogo">Seguir comprando</Link>
     </section>
   )
 

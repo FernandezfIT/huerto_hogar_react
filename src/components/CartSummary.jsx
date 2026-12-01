@@ -23,6 +23,9 @@ function CartSummary({
   onDecreaseQuantity,
   onRemoveFromCart,
   onClear,
+  busy = false,
+  confirmedTotal,
+  onSetQuantity,
 }) {
   if (cart.length === 0) {
     return (
@@ -38,7 +41,7 @@ function CartSummary({
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2 className="mb-0">Carrito</h2>
 
-        <Button variant="outline-danger" size="sm" onClick={onClear}>
+        <Button variant="outline-danger" size="sm" onClick={onClear} disabled={busy}>
           Vaciar carrito
         </Button>
       </div>
@@ -54,7 +57,7 @@ function CartSummary({
                 <p className="mb-1 fw-semibold">{item.nombre}</p>
 
                 <p className="mb-1 small text-muted">
-                  {formatCurrency(getUnitPrice(item))} por {item.unidad ?? 'unidad'}
+                  {formatCurrency(confirmedTotal === undefined ? getUnitPrice(item) : item.precioUnitario)} por {item.unidad ?? 'unidad'}
                   {isOnOffer(item) && (
                     <span className="ms-1">
                       <del>{formatCurrency(item.precio)}</del>
@@ -63,9 +66,12 @@ function CartSummary({
                 </p>
 
                 <p className="mb-0 small">
-                  Subtotal: <strong>{formatCurrency(getLineTotal(item))}</strong>
+                  Subtotal: <strong>{formatCurrency(confirmedTotal === undefined ? getLineTotal(item) : item.subtotal)}</strong>
                 </p>
 
+                {item.disponible === false ? <p className="text-danger mb-0">Cantidad guardada no disponible con el stock actual.</p> : null}
+                {item.disponible === false && item.stock > 0 && onSetQuantity ?
+                  <Button size="sm" variant="outline-warning" disabled={busy} onClick={() => onSetQuantity(item.id, item.stock)}>Ajustar a stock visible de {item.nombre}</Button> : null}
                 {/* Al llegar al stock se avisa el tope y se bloquea el botón + */}
                 {!puedeAumentar && (
                   <Badge bg="secondary" className="mt-1">
@@ -78,7 +84,7 @@ function CartSummary({
                 <Button
                   variant="outline-primary"
                   size="sm"
-                  disabled={!puedeAumentar}
+                  disabled={busy || !puedeAumentar}
                   onClick={() => onIncreaseQuantity(item.id)}
                   aria-label={`Aumentar cantidad de ${item.nombre}`}
                 >
@@ -90,6 +96,7 @@ function CartSummary({
                 <Button
                   variant="outline-secondary"
                   size="sm"
+                  disabled={busy}
                   onClick={() => onDecreaseQuantity(item.id)}
                   aria-label={`Disminuir cantidad de ${item.nombre}`}
                 >
@@ -99,6 +106,7 @@ function CartSummary({
                 <Button
                   variant="outline-danger"
                   size="sm"
+                  disabled={busy}
                   onClick={() => onRemoveFromCart(item.id)}
                   aria-label={`Eliminar ${item.nombre} del carrito`}
                 >
@@ -110,7 +118,7 @@ function CartSummary({
         })}
       </ListGroup>
 
-      <p className="fw-bold mt-3">Total: {formatCurrency(getCartTotal(cart))}</p>
+      <p className="fw-bold mt-3">Total: {formatCurrency(confirmedTotal === undefined ? getCartTotal(cart) : confirmedTotal)}</p>
     </section>
   )
 }

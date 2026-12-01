@@ -1,5 +1,7 @@
 # Consumidores UI A+B+C — adaptación local, 01/12/2026
 
+> **Estado vigente posterior:** [Carrito completo reasignado a Felipe e implementado](CARRITO-RESULTADOS.md),383frontend/108backend. Los siguientes resultados y propiedad B pendiente son el corte histórico de adaptación; no reimplementar ni retirar carrito por leerlos.
+
 > **Validación posterior autorizada:** [App real ejecutada por proxy/Spring/MySQLtest/Edge](APP-REAL-RESULTADOS.md),79backend+365frontend aprobados y recursos cerrados. Los límites «no servidor/navegador» siguientes describen este corte unitario anterior, no el estado posterior.
 
 ## Alcance autorizado y estado

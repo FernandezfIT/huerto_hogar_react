@@ -1,5 +1,7 @@
 # App real A+B+C — validación local, 01/12/2026
 
+> **Corte histórico anterior al carrito.** La autorización posterior reasignó ese pendiente a Felipe: [API/BD/V5/UI ya implementadas y verificadas](CARRITO-RESULTADOS.md),383frontend/108backend, recursos cerrados y carrito resguardado en este commit local autorizado sobre a8c9ad40, sin push (ver `git log -1`). Los límites/conteos siguientes corresponden sólo al corte App anterior.
+
 **Dictamen:** catálogo A, autenticación/seguridad/órdenes C4 y consumidores UI adaptados funcionan en el recorrido probado de App→Vite/proxy→Spring→MySQLtest. **No entrega de carrito CRUD/API/BD, no cierre EV3 o publicación.**
 
 Rama `integration/ev3-c-local`, HEAD base de validación `822ac400562b39de41f3b060509aa0e9bc092d1a`. **Resguardo posterior autorizado:** UI, tests, evidencias y documentación quedan versionados en un commit local; consultar `git log -1` para su SHA. Sin push. Main/develop y remoto de integración intactos. [Preparación Git](INTEGRACION-LOCAL-2026-12-01.md), [adaptación UI](CONSUMIDORES-UI-RESULTADOS.md).

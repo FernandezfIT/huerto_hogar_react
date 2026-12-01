@@ -1,40 +1,35 @@
-# EV3 — coordinación v2
+# EV3 — coordinación v2, actualizada 01/12/2026
 
-**30/11/2026.** [Contrato vigente](CONTRATOS.md). Sin fecha/hora docente confirmada; no reutilizar25/11 como plazo futuro.
+[Contrato vigente](CONTRATOS.md), [resultado del carrito](CARRITO-RESULTADOS.md). Fecha/hora docente y capacidad/nombres de compañeros todavía por confirmar; no reutilizar 25/11 como plazo futuro.
 
-## Reparto
+## Reparto y reasignación explícita
 
-| Ruta | Dueño | Archivos / entrega |
+| Ruta | Autor/responsable | Entrega |
 |---|---|---|
-| A | Compañero autor de Ruta A; nombre por confirmar | Catálogo, V1/V2, entidades/DTO/GET, productService/provider/hook y cuatro vistas. Preservar avance existente. |
-| B | Compañero por confirmar | Carrito completo: backend/DTO/API/BD/V5 y UI; authUI/guards/App/navbar/pantallas de órdenes. |
-| C | **Felipe** | Base compartida/Compose/Flyway/V3usuarios/V4órdenes, seguridad/JWT/CSRF, HTTP/proxy, Swagger, APIórdenes y arranque. |
+| A | Compañero autor; nombre por confirmar | Catálogo/V1–V2/DTO/GET/productService/provider/vistas. Backend, servicio, provider y helpers preservados; sólo cableado UI de permisos del carrito. |
+| B original | Compañero por confirmar | Base de carrito local, presentación/helpers y UI. No atribuirle la API/V5 nuevas. |
+| Pendientes B reasignados | **Felipe, por autorización expresa** | Adaptación auth/guards/órdenes/App ya resguardada en a8c9ad40. Ahora carrito API/V5/cartService/RemoteCartProvider/UI, concurrencia, ownership y pruebas. |
+| C | **Felipe** | Plataforma/Compose/Flyway/V3–V4/JWT/CSRF/HTTP/proxy/Swagger/órdenes, ya completadas C0–C4. Integró los permisos y OpenAPI de carrito. |
 
-No tres backends, no wrappers HTTP distintos. Cada autor aporta pruebas/documentación y revisa otro dominio. No cargar a C el trabajo del carrito o toda la documentación.
+«Avancemos con eso. No importa que sea de B» reemplaza la prohibición anterior de asumir el pendiente del carrito. No autoriza otras funciones, toda la documentación colectiva, publicación Git o nuevos servicios. Un editor por archivo; avisar al compañero antes de superponer ediciones. Sin backends/wrappers JWT paralelos.
 
-## Dependencias
+## Dependencias actuales
 
-| Tope | Entrega | Estado después de integración UI/App real,01/12/2026 |
-|---|---|---|
-| E01 | C: base compilable/errores/config | Base compilada y pruebasunitarias aprobadas. |
-| E02 | A/C: migraciones y MySQLtest | V1/V2/V3/V4 aplicadas y reinicios sinreset comprobados. V4 inmutable; V5 reservada aB. |
-| E03 | A: GET productos/categorías/detalle | API y catálogo reales verificados también en App/Edge medianteVite/proxy. Páginas/provider/helpersA conservados. |
-| E04 | C: request/proxy | C4 authService/orderService ytransporte robusto entregados,32nuevos testsJS, gate realVite/Edge/proxy sobreSpring/MySQL. App posterior montada y verificada conconsumidoresadaptados autorizados. [Consumo acordado](ENTREGA-C4.md). |
-| E05 | C: JWTcookie/login/me/renovar/logout | Implementado/verificado en aplicación real+MySQLtest:16IT auth yT01, además de43 controles sinBD. idBIGINT/subdecimal, validación de cuenta activa/rol en cadaJWT; UIadaptada por autorizaciónposterior yprobada con los tresroles enAppreal. |
-| E06 | C: roles/órdenes demo/Swagger | C3 aprobado: órdenesGET Admin/Vendedor y Swagger completo sóloAdmin;13IT C3 incluido1Edge real.79backend en corteAppreal posterior; vistasórdenes UI probadas ycarritoAPI pendienteB. |
-| E07 | B: composición de providers y UI | Adaptación autorizada realizada: authC4+CatalogProvider+guardroles/órdenes;365frontendverdes ygateAppreal. Carrito es frontera pendiente, no CRUD. |
-| E08 | Equipo: evidencia y entrega | AportesC4 ERS/integración/CSV paraExcel/manual/captura real listos; documentos finales/aceptación A/B pendientes.79backend y365frontendverdes, build373/lint correctos; no aceptacióncolectiva ocarritoAPI. |
+| Tope | Estado observado |
+|---|---|
+| E01 base/config/errores | Compilados, regresión conservada. |
+| E02 esquema | V1–V5 aplicadas en MySQLtest; V5 una sola vez, sin editar V1–V4. Todas aplicadas son inmutables. |
+| E03 catálogo A | GET y App reales conservados; sin CRUD de productos. |
+| E04 transporte/SDK | C4 compartido conservado; cartService valida DTO y no reintenta escrituras. |
+| E05 identidad | Login/me/renovar/logout y roles vigentes BD; HttpOnly/CSRF, recarga y resultado incierto probados. |
+| E06 órdenes/Swagger | DEMO lectura intacta; docs sólo Admin, 13 paths/14 operaciones. Try it out carrito GET real y controles anteriores conservados. |
+| E07 carrito/composición | CRUD propio implementado: Admin/Cliente, transacciones/locks, cantidades/importes BD, cancelación por identidad, sin storage o éxito anticipado. |
+| E08 evidencia/entrega | **383 frontend, 108 backend**, build375/lint correctos. [Manual](MANUAL-CARRITO.md)/CSV/aportes existentes listos; revisión de equipo, plantillas finales y arranque por otro integrante pendientes. |
 
-## Archivos compartidos
+## Conservación y límites
 
-- Un editor por archivo. Felipe autorizó en este corte adaptar consumidoresB sobreintegration/ev3-c-local; no autoriza absorber backendcarrito o nuevasAPIusuarios. Mantener coordinaciónparaevitaredicionesparalelas.
-- B monta BrowserRouter→AuthProvider→CatalogProvider→CartProvider y adapta tests de navegación/asíncronía sin preservar compras ficticias como requisito.
-- V1/V2 y package-lock se conservan. No editar migraciones aplicadas; no activar outOfOrder para ocultar conflictos de versiones.
-- Los contratos viejos quedan archivados; ni token sólo en memoria/perderlogin, ni catálogo CRUD, ni MySQLnativo obligatorio son instrucciones vigentes.
-- Git sólo por orden específica. G0 está hecho; C1 no hizo commit o push.
+V1–V4/package-lock/infra/HTTP y SDK C4 sin cambios. V5 aplicada y congelada: usar migración posterior ante cambios de esquema. No outOfOrder, resets de DB, regeneración de claves ni limpieza global de datos. Fixtures exclusivamente nuevos con cleanup por sus IDs; cuentas/roles/hashes/catálogo/órdenes/carritos previos/secretos conservados.
 
-## Cierre de cada bloque
+MySQLtest/Spring/Vite/Edge temporales autorizados para este bloque y **ya cerrados**, perfiles eliminados, volumen conservado. No MySQLdev, servicio permanente o proyecto ajeno. Repeticiones/tests browser incluidos en los totales, no sumarlos otra vez. [Resultados y fallos retenidos](CARRITO-RESULTADOS.md).
 
-Declarar archivos, pruebas observadas y bloqueos. Un fake no prueba MySQL; un build no prueba el montaje de providers. No borrar tests para ajustar cifras. Felipe autorizó abandonar el antiguo tope de quince nuevos y conservar las pruebas críticas del alcance actualizado.
-
-Servicios: Felipe autorizó de nuevo MySQLtest/Spring/Vite/Edge temporales paraAppreal. Ya cerrados/detenidos yperfileseliminados; volumen/cuentas/hashes/secretos/catálogo/órdenes/historialFlyway conservados. [Resultado actual](APP-REAL-RESULTADOS.md). Puertos/targets sólo enmemoria, sinMySQLdev/backendpermanente/recursosajenos. PreparaciónGitlocal yresguardoUI/tests/docs autorizados yahechos; avance versionado localmente, sinpush. No inferir permisoparanuevosbloques/publicación.
+Git sigue en `integration/ev3-c-local`; implementación de carrito y documentación **resguardadas en este commit local autorizado**, padre a8c9ad40 (ver SHA con `git log -1`), sin push. Los 53 archivos ya están versionados, no WIP; no repetirlos ni los commits anteriores C4/merge/UI. Main/develop/referencias preservados. Toda nueva acción Git o ejecución de servicios necesita instrucción propia; no cierre EV3/C5 automático.

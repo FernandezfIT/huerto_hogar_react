@@ -18,7 +18,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** Única cadena C0/C2. C3: órdenes sólo ADMIN/VENDEDOR; Swagger completo sólo ADMIN. Carrito aún cerrado hasta integración B. */
+/** Única cadena C0/C2. Órdenes ADMIN/VENDEDOR, Swagger ADMIN, carrito propio ADMIN/CLIENTE. */
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfiguration {
     @Bean Clock securityClock() { return Clock.systemUTC(); }
@@ -42,7 +42,7 @@ public class SecurityConfiguration {
     @Bean SecurityFilterChain security(HttpSecurity http, JwtCookieTokens tokens, CookieAuthTransport transport) throws Exception {
         http.headers(headers -> headers.addHeaderWriter((request, response) -> {
             String path = request.getServletPath();
-            if (path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs")) response.setHeader("Cache-Control", "no-store");
+            if (path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs") || path.startsWith("/api/v1/carrito")) response.setHeader("Cache-Control", "no-store");
         }));
         return new CookieJwtSecurityFactory(tokens, transport).build(http, rules -> rules
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
@@ -51,6 +51,10 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/api/v1/usuarios/me").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/renovar").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/ordenes", "/api/v1/ordenes/*").hasAnyRole("ADMIN", "VENDEDOR")
+                .requestMatchers(HttpMethod.GET, "/api/v1/carrito").hasAnyRole("ADMIN", "CLIENTE")
+                .requestMatchers(HttpMethod.POST, "/api/v1/carrito/lineas").hasAnyRole("ADMIN", "CLIENTE")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/carrito/lineas/*").hasAnyRole("ADMIN", "CLIENTE")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/carrito/lineas/*").hasAnyRole("ADMIN", "CLIENTE")
                 .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").hasRole("ADMIN")
                 .anyRequest().denyAll());
     }

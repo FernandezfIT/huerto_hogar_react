@@ -107,12 +107,12 @@ class OrdenesSwaggerMySqlIT {
         var config = JSON.readTree(b.call("GET", "/v3/api-docs/swagger-config", null, null).body());
         assertEquals("/v3/api-docs", config.get("url").asString());
     }
-    @Test void openApiDescribeSoloDiezRutasRealesSinJwtNiHashComoInputs() throws Exception {
+    @Test void openApiDescribeTreceRutasRealesSinJwtNiHashComoInputs() throws Exception {
         var b = new Browser(); b.login("ADMIN");
         var response = b.call("GET", "/v3/api-docs", null, null); assertEquals(200, response.statusCode());
         var spec = JSON.readTree(response.body());
         assertTrue(spec.get("openapi").asString().startsWith("3.")); assertEquals("/", spec.get("servers").get(0).get("url").asString());
-        assertEquals(10, spec.get("paths").size());
+        assertEquals(13, spec.get("paths").size());
         assertNotNull(spec.get("components").get("schemas").get("ApiError"));
         var refs = java.util.regex.Pattern.compile("\"[$]ref\"\\s*:\\s*\"(#[^\"]+)\"").matcher(response.body());
         int references = 0;
@@ -122,8 +122,18 @@ class OrdenesSwaggerMySqlIT {
         }
         assertTrue(references > 0, "El control debe examinar referencias reales.");
         assertFalse(response.body().contains("tokenValue")); assertFalse(response.body().contains("passwordHash"));
-        assertFalse(response.body().contains("/carrito")); assertFalse(response.body().contains("/checkout"));
+        assertFalse(response.body().contains("/checkout"));
         var paths = spec.get("paths");
+        assertEquals("carritoConsultar", paths.get("/api/v1/carrito").get("get").get("operationId").asString());
+        assertEquals("carritoAgregar", paths.get("/api/v1/carrito/lineas").get("post").get("operationId").asString());
+        var cartLine = paths.get("/api/v1/carrito/lineas/{productoId}");
+        assertEquals(2, cartLine.size());
+        assertEquals("carritoFijar", cartLine.get("put").get("operationId").asString());
+        assertEquals("carritoEliminar", cartLine.get("delete").get("operationId").asString());
+        assertNotNull(cartLine.get("delete").get("responses").get("204"));
+        assertNull(cartLine.get("delete").get("responses").get("200"));
+        assertTrue(cartLine.get("put").get("description").asString().contains("CSRF obligatorio"));
+        assertNotNull(spec.get("components").get("schemas").get("CarritoLineaDto"));
         assertEquals("ordenesLista", paths.get("/api/v1/ordenes").get("get").get("operationId").asString());
         assertEquals(1, paths.get("/api/v1/ordenes").size()); // No operaciones CRUDinventadas.
         assertNotNull(paths.get("/api/v1/auth/logout").get("post").get("responses").get("204"));
@@ -158,7 +168,7 @@ class OrdenesSwaggerMySqlIT {
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM ordenes_demo o WHERE o.total <> (SELECT SUM(l.subtotal) FROM orden_demo_lineas l WHERE l.orden_id = o.id)", Integer.class));
         assertTrue(jdbc.queryForList("SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orden_demo_lineas'", String.class)
                 .containsAll(List.of("fk_orden_demo_linea_orden", "fk_orden_demo_linea_producto", "uk_orden_demo_linea")));
-        assertEquals(List.of("1", "2", "3", "4"), jdbc.queryForList("SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank", String.class));
+        assertEquals(List.of("1", "2", "3", "4", "5"), jdbc.queryForList("SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank", String.class));
     }
     @Test void logoutDeAdminImpideNuevasLecturasDeSwagger() throws Exception {
         var b = new Browser(); b.login("ADMIN"); assertEquals(200, b.call("GET", "/v3/api-docs", null, null).statusCode());

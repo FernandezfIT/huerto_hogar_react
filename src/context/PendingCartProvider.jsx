@@ -6,8 +6,8 @@ import { useAuth } from '../hooks/useAuth'
 const items = Object.freeze([])
 const pending = 'Carrito persistido no disponible: falta integrar la API de B. No se ha añadido ningún producto ni realizado una compra.'
 
-// Frontera temporal explícita, no un cartService ficticio. No lee/escribe storage
-// ni conserva datos de otra identidad. B sustituirá esta frontera al entregar API/BD.
+// Frontera HISTÓRICA del corte UI anterior a V5. Ya no se monta en App.
+// La composición productiva usa RemoteCartProvider; no es fallback si falla API.
 export function PendingCartProvider({ children }) {
   const { status, user } = useAuth()
   const navigate = useNavigate()

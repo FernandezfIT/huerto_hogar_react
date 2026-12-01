@@ -3,9 +3,10 @@ import { MemoryRouter } from 'react-router-dom'
 import { expect, test, vi } from 'vitest'
 import AppNavbar from './AppNavbar'
 import { AuthContext } from '../context/authContext'
+import { CartContext } from '../context/cartContext'
 
 function show(value = {}) {
-  return render(<MemoryRouter><AuthContext.Provider value={{ user: null, status: 'anonymous', busy: false, logout: vi.fn(), ...value }}><AppNavbar /></AuthContext.Provider></MemoryRouter>)
+  return render(<MemoryRouter><AuthContext.Provider value={{ user: null, status: 'anonymous', busy: false, logout: vi.fn(), ...value }}><CartContext.Provider value={{ hasSnapshot: true, count: 0 }}><AppNavbar /></CartContext.Provider></AuthContext.Provider></MemoryRouter>)
 }
 test('invitado tiene tienda/login, no un carrito simulado o herramientas Admin', () => {
   show()

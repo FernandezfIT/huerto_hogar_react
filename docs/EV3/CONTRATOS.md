@@ -2,7 +2,7 @@
 
 **Preparado:** 30/11/2026.
 
-> **Estado posterior01/12:** [A+B+C local, UI adaptada yApp real verificada](APP-REAL-RESULTADOS.md):365frontend/79backend aprobados, recursos cerrados. CarritoAPI/BD pendienteB. Firmas/DTO/roles C4 conservados. Conteos/HEAD del párrafo C4 siguiente son su corte histórico, no el estado Git o validación actual.
+> **Estado vigente 01/12:** [Carrito API/BD/V5/UI implementado y verificado](CARRITO-RESULTADOS.md), por reasignación expresa de Felipe. **383 frontend/108 backend aprobados**, build375/lint correctos; recursos cerrados. Carrito resguardado en este commit local autorizado sobre a8c9ad40, sin push (ver `git log -1`). C4 y párrafos de preparación siguientes conservan sus cortes históricos, no el estado actual.
 
 **Ruta de Felipe:** C. Identidades y capacidad de los compañeros A/B: por confirmar.
 
@@ -31,7 +31,7 @@ Referencias: [auditoría](AUDITORIA-HUERTOHOGAR-EV3-2026-11-30.md), [decisiones 
 | Ruta | Dueño | Responsabilidad |
 |---|---|---|
 | **A: catálogo** | Compañero autor de Ruta A; nombre por confirmar. | Cerrar entidades/DTO/repositorios/GET/V1/V2/servicios/provider/cuatro vistas, T01 MySQL y regresión. Sin CRUD de productos. |
-| **B: carrito e interfaz** | Compañero por confirmar. | **Carrito completo:** backend, migraciónV5, endpoints/DTO/reglas y pruebas; reutilización de componentes React; AuthProvider/guards/login/identidad/vistas de órdenes; App/navbar. |
+| **B: carrito e interfaz** | Base original del compañero; pendientes reasignados expresamente a **Felipe** el01/12. | Carrito completo API/BD/V5/cartService/UI y pruebas implementados por Felipe, reutilizando presentación B. Adaptación auth/guards/órdenes/App anterior ya resguardada en a8c9ad40. |
 | **C: plataforma y seguridad** | **Felipe**. | Scaffold/config/pom/Wrapper, MySQL dev/test/Flyway, errores compartidos, usuarios/JWT/cookies/CSRF, HTTP/proxy, Swagger, órdenes demo de lectura y arranque. |
 
 Propiedad de archivos:
@@ -43,7 +43,7 @@ Propiedad de archivos:
 - C entrega a B un acceso compartido a la identidad validada. B no confía en un usuarioId del body ni duplica validadores JWT.
 - Un editor por archivo compartido. A entrega exports; B compone providers; C modifica infraestructura/HTTP. Comunicar cambios de contrato a consumidores antes de implementarlos.
 
-Cada autor aporta pruebas y documentación de su dominio. C no absorbe el carrito ni toda la documentación por coordinar la base.
+Cada autor aporta pruebas y documentación. La prohibición anterior de asumir el carrito fue reemplazada por la instrucción expresa «Avancemos con eso. No importa que sea de B». No autoriza asumir toda la documentación colectiva u otras funciones. Coordinar antes de superponer cambios del compañero; [reparto actual](COORDINACION.md).
 
 ## 3. Identidad, roles y permisos
 
@@ -79,7 +79,7 @@ Reservas **sujetas a inspección de versiones ya aplicadas**:
 | V1/V2 | A | Catálogo y semilla existentes; no reescribirlos si se aplicaron. |
 | V3 | C | Roles/usuarios, username único/hash/FK. Cuentas mediante inicializador demo con secretos externos. |
 | V4 | C | Órdenes demo y detalles/semilla ficticia identificada. |
-| V5 | B | Carritos/líneas, propiedad por cuenta y restricciones. |
+| V5 | Pendiente B reasignado a Felipe | Carritos/líneas, propiedad por cuenta y restricciones. **Aplicada en MySQLtest; inmutable.** |
 
 Se reserva primero V4 de C para que esa ruta no aplique una migración posterior a una versión inferior todavía pendiente de B. No activar `outOfOrder`, editar una migración aplicada o introducir un placeholder mutable para ocultar una descoordinación.
 
@@ -107,7 +107,7 @@ Conservar los endpoints y DTO escritos:
 
 Públicos también para autenticados. `precioOferta:null` se normaliza en productService para los helpers existentes. Sin fallback productivo a products.js. Vacío real≠API caída.
 
-### 5.2 Carrito — B
+### 5.2 Carrito — pendiente B implementado por Felipe
 
 La API identifica la cuenta desde autenticación: **no recibe ni acepta usuarioId como autorización**.
 
@@ -138,11 +138,14 @@ Reglas:
 - Precio/oferta/totales se calculan en servidor. Un importe enviado por el cliente no es una autoridad comercial.
 - No hay reserva/descuento de stock. Mostrar «total orientativo; compra no implementada».
 - Si una línea guardada queda sin stock suficiente por un cambio externo, GET devuelve advertencia/estado no disponible; no borra silenciosamente el contenido ni finge reserva. La siguiente mutación valida el catálogo actual.
-- Mutaciones transaccionales y restricciones de unicidad; evitar duplicación de carrito/línea y cantidades incorrectas por carreras. Revisar bloqueo/versión al implementar: **@Transactional por sí solo no resuelve toda concurrencia**.
+- Mutaciones transaccionales con bloqueo exclusivo de la cuenta y relectura activo/rol antes de buscar/crear carrito, producto refrescado bajo bloqueo compartido y restricciones únicas DB. Probadas carreras de primer carrito/productos con HTTP/MySQL reales: **@Transactional por sí solo no basta**.
 - POST aditivo no es idempotente. Sin reintento automático: ante respuesta perdida, consultar GET y mostrar el estado confirmado antes de otra acción. PUT fija una cantidad absoluta.
 - React no anuncia éxito ni altera el total confirmado antes de respuesta válida. Ante fallo conserva la última instantánea y ofrece actualizar.
 - Disminuir cantidad1 en UI usa DELETE. Logout limpia el carrito **visible**, no sus filas en BD.
-- Sin migración automática del antiguo localStorage a cuentas. No usarlo como autoridad del carrito autenticado ni borrar esa clave por iniciativa; informar del cambio si se detecta.
+- Sin migración automática del antiguo localStorage a cuentas. No usarlo como autoridad ni borrar esa clave. RemoteCartProvider es productivo; CartProvider local/PendingCartProvider quedan históricos fuera de App.
+- Cantidad JSON entera positiva32bits, sin coerción de texto/boolean/decimal; campos ajenos rechazados400. Stock insuficiente409. DTO completo reutiliza ProductoDto A; importes enteros CLP calculados por servidor.
+- cartService compartido: getCart({signal}), addLine(productoId,cantidad,{signal}), setQuantity(productoId,cantidad,{signal}), removeLine(productoId,{signal}); opciones opcionales. DTO incoherente→protocolo, no vacío.
+- DELETE204 requiere GET posterior en UI. Vaciar elimina líneas conocidas y consulta GET final, no atomicidad global/API nueva. Fallo parcial/resultado incierto bloquea escrituras hasta GET explícito, sin replay. [Evidencia y límites](CARRITO-RESULTADOS.md).
 
 ### 5.3 Órdenes demo — C
 
@@ -154,8 +157,8 @@ Reglas:
 - Sin POST/PUT/DELETEórdenes, checkout o descuento de stock. Reiniciar no duplica la semilla.
 - Adaptación aprobada porFelipe y aplicada enV4: `ordenes_demo`/`orden_demo_lineas`, relaciónJPA/FK detalle→orden/producto; sin relación a comprador/usuario, boleta fiscal o lógica de compra.
 - DTOlista: `{id,fecha,estado,origen,total,advertencia}`; detalle añade `lineas:[{productoId,nombreProducto,cantidad,precioUnitario,subtotal}]`. FechaISO-8601UTC, importesCLP escala0. Lista fecha descendente/id estable; líneas por número.
-- Semilla fija: DEMO-001 total2900 y DEMO-002 total2400. Precio histórico ficticioFR001=950 frente a ofertaactual990; GET no recalcula snapshots ni cambia stock. V4 ya aplicada: no editarla. V5 sigue reservada aB.
-- Carrito sigue cerrado hasta API/BD deB e integración de sus permisos; no afirmar propiedad/CRUD probado por cerrarC3.
+- Semilla fija: DEMO-001 total2900 y DEMO-002 total2400. Precio histórico ficticioFR001=950 frente a ofertaactual990; GET no recalcula snapshots ni cambia stock. V4 aplicada es inmutable; V5 carrito también ya aplicada, sin cambiar órdenes.
+- C3 solo no acreditaba carrito. El bloque posterior de carrito sí implementó cuatro permisos Admin/Cliente y probó CRUD/ownership/concurrencia/reinicio en aplicación real; [resultados separados](CARRITO-RESULTADOS.md).
 
 ## 6. JWT persistente en cookie y CSRF — C
 
@@ -219,11 +222,11 @@ Cambios respecto del contrato anterior:
 - `auth` indica operación protegida y manejo de401; no inventa Authorization ni sustituye autorización servidor.
 - POST/PUT/DELETE incluyen CSRF obtenido por bootstrap común. Compartir bootstrap concurrente; no repetir una mutación tras403/timeout automáticamente.
 - Verificar response.ok, JSON/204, erroresHTTP/red/protocolo y cancelación. ApiError conserva status/codigo/message/kind.403 no cierra una identidad válida automáticamente; distinguir CSRF de permisos por código estable.
-- authServiceC4: `getCsrf({signal})`, `login({username,password},{signal})`, `getMe({signal})`, `renovar({signal})`, `logout({signal})`, `isAuthBusy()`. orderServiceC4: `getOrders({signal})`, `getOrder(id,{signal})`. Opciones opcionales, contratos detallados en [ENTREGA-C4.md](ENTREGA-C4.md). cartService deB; productServiceA intacto.
+- authServiceC4: `getCsrf({signal})`, `login({username,password},{signal})`, `getMe({signal})`, `renovar({signal})`, `logout({signal})`, `isAuthBusy()`. orderServiceC4: `getOrders({signal})`, `getOrder(id,{signal})`. Opciones opcionales, contratos detallados en [ENTREGA-C4.md](ENTREGA-C4.md). cartService entregado por reasignación del pendienteB a Felipe; productServiceA intacto.
 - DecisiónFelipe: una sola mutaciónauth simultánea, sincola/reintentos. Segunda olectura protegida durante transición→AUTENTICACION_EN_CURSO antes dered. Generaciónlocal descarta datos/401anteriores; no almacena identidad/token ni coordina otraspestañas.
 - Logout204 confirmado notifica `{reason:'logout'}`. Resultadoauth perdido/abortado/protocolo→`auth_no_confirmada`, errorpreservado yreconciliación deB, no falso logout o reintento.401protegido actual→`no_autenticado`, login401 no invalida por sísolo unaidentidad previa. AbortSignalpersonalizado conserva sureason.
 - AuthProvider comparte identidad/status/expiración/acciones, no JWTJavaScript. Guards esperan bootstrap y evitan mostrar contenido restringido durante carga.
-- B compone BrowserRouter→AuthProvider→CatalogProvider→CartProvider→rutas. Consultar carrito sólo para cuentas autorizadas; al cambiar identidad, cancelar/limpiar la instantánea anterior antes de cargar otra.
+- Composición vigente BrowserRouter→AuthProvider→CatalogProvider→RemoteCartProvider→rutas, integrada por Felipe con autorización. Consultar carrito sólo para cuentas autorizadas; al cambiar identidad, cancelar/limpiar la instantánea anterior antes de cargar otra.
 - Invitado intenta agregar→login con mensaje claro. Vendedor no ve carrito. No cuenta ni carrito anónimo.
 - Retirar accesos operativos a checkout/registro/resultado de compra simulado. Perfil de identidad sólo lectura; conservar código histórico aislado si corresponde.
 
@@ -238,7 +241,7 @@ Cambios respecto del contrato anterior:
 - Swagger paraAdmin bajo el mismo origen: login desde app, cookie/CSRF reales. No exponer JWT ni desactivarCSRF para TryItOut. Probar assets/especificación/operaciones; Vendedor/Cliente no obtienen acceso forzando URL.
 - C3 resuelto/compilado: springdoc3.0.3 (familia3.0.x paraBoot4.0.x), swagger-core-jakarta2.2.47/SwaggerUI5.32.2, sin cambiarBoot4.0.9/Security7.0.8.
 - C3 probó Windows/Edge158.0.4370.45 directo aSpring. **C4 añadió Vite/proxy reales** conimportación de módulosJS de producción ySwagger/Tryitout; sinAppmontada. HTTPS/Linux yUIApp siguen sinprobar. C4 corrigió registro del esquemaApiError y comprueba referenciaslocales/errores delresolvedor, sin ocultarpaneles.
-- Al añadir API nuevas, actualizar contrato/reglas y customizerOpenAPI, que ahora valida10rutas reales. No exponer endpoints ficticios ni olvidar esta coordinación. No prometer portabilidad o seguridad productiva por un README.
+- Carrito actualizó contrato/reglas y customizerOpenAPI: **13paths/14operaciones** reales, con esquema CarritoLineaDto separado. Try it out GETcarrito200 enSwagger y CRUD por App/HTTP/MySQL verificados. Al añadir API nuevas, coordinar y actualizar estos controles. No exponer endpoints ficticios ni olvidar esta coordinación. No prometer portabilidad o seguridad productiva por un README.
 
 ## 9. Documentación y validación
 

@@ -15,7 +15,7 @@ import { discountPercent, getOffers } from '../utils/catalog'
 import { formatCurrency } from '../utils/formatCurrency'
 
 function OffersPage() {
-    const { addItem } = useCart()
+    const { addItem, canAdd = true } = useCart()
     const { products, status, reload } = useCatalog()
 
     // mientras carga o si hay error no se dibuja el catalogo
@@ -59,6 +59,7 @@ function OffersPage() {
                     <ProductList
                         items={ofertas}
                         onAddToCart={addItem}
+                        disabled={!canAdd}
                         emptyMessage="No hay ofertas por ahora."
                     />
 

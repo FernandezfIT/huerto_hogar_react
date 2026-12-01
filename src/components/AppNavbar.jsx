@@ -1,9 +1,11 @@
-import { Button, Container, Nav, Navbar } from 'react-bootstrap'
+import { Badge, Button, Container, Nav, Navbar } from 'react-bootstrap'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { useCart } from '../hooks/useCart'
 
 export default function AppNavbar() {
   const { user, status, busy, logout } = useAuth()
+  const cart = useCart()
   const confirmed = status === 'authenticated' && user
   async function handleLogout() {
     try { await logout() } catch { /* AuthProvider/AuthStatus conserva y presenta el resultado real. */ }
@@ -18,7 +20,7 @@ export default function AppNavbar() {
             <Nav.Link as={NavLink} to="/">Inicio</Nav.Link>
             <Nav.Link as={NavLink} to="/catalogo">Catalogo</Nav.Link>
             {confirmed && ['ADMIN', 'CLIENTE'].includes(user.rol) ?
-              <Nav.Link as={NavLink} to="/carrito">Carrito (pendiente)</Nav.Link> : null}
+              <Nav.Link as={NavLink} to="/carrito">Carrito <Badge bg="success">{cart.hasSnapshot ? cart.count : '—'}</Badge>{cart.needsRefresh ? ' (por confirmar)' : cart.busy ? ' (actualizando)' : ''}</Nav.Link> : null}
             {confirmed && ['ADMIN', 'VENDEDOR'].includes(user.rol) ?
               <Nav.Link as={NavLink} to="/ordenes">Órdenes DEMO</Nav.Link> : null}
             {confirmed && user.rol === 'ADMIN' ? <Nav.Link href="/swagger-ui.html">Swagger</Nav.Link> : null}

@@ -1,6 +1,6 @@
 # HuertoHogar — EV3 FullStack II
 
-> **Estado local posterior a C4:** A+B+C incorporados por Git, UI adaptada y App real verificada por Vite/proxy/Spring/MySQLtest/Edge. **365 frontend y79 backend aprobados**, build/lint correctos. Carrito API/BD pendienteB: no cierre EV3. Avance resguardado en commit local, sin push. [Resultados reales y límites](docs/EV3/APP-REAL-RESULTADOS.md), [commits de preparación](docs/EV3/INTEGRACION-LOCAL-2026-12-01.md).
+> **Estado actual:** carrito propio API/BD/V5/UI implementado por reasignación expresa a Felipe, verificado en App→Vite/proxy→Spring/MySQLtest/Edge. **383 frontend y 108 backend aprobados**, build375/lint correctos. [Resultados y límites](docs/EV3/CARRITO-RESULTADOS.md), [manual/captura](docs/EV3/MANUAL-CARRITO.md). Rama `integration/ev3-c-local`, base a8c9ad40: carrito resguardado en este commit local autorizado, sin push (consultar `git log -1`). Recursos temporales cerrados; no cierre colectivo EV3.
 
 Base React existente + backend Spring/MySQL. **Corte C4 del01/12/2026:** clientesauth/órdenes ycontratos deentrega listos, conVite/proxy/Edge reales sobrecatálogo/auth/órdenesDEMO/Swagger. **78 controles backend aprobados**; frontend327aprobadas/6fallidas/333. App/AuthProvider/carrito siguen pendientesB; no es cierreEV3.
 
@@ -9,7 +9,7 @@ Base React existente + backend Spring/MySQL. **Corte C4 del01/12/2026:** cliente
 - [Resultados C4](docs/EV3/C4-RESULTADOS.md), [interfaces paraA/B](docs/EV3/ENTREGA-C4.md) y [aporte documental](docs/EV3/APORTE-ERS-INTEGRACION-C4.md). MySQLtest/Vite/Spring/Edge temporales cerrados; volumen conservado. C1/C0/C2/C3 históricos.
 - [Índice EV3](docs/EV3/README.md).
 
-La suite frontend completa pasa y el gate adicional verificó App real con cookies/BD en Windows/Edge. Build/jsdom solos no acreditan ese recorrido. CarritoCRUD sigue sin implementar porB. No tocar bases o servicios de otros proyectos. Sin commit/push automático. El plazo docente sigue por confirmar;25/11 es histórico.
+La suite completa y el gate de App real verificaron también CRUD/recarga/ownership/concurrencia del carrito. El corte C4 anterior se conserva como histórico, no como pendiente actual. V1–V5 aplicadas en MySQLtest son inmutables; datos/secretos/volumen conservados. Build/jsdom solos no acreditan HTTP/BD. Pendientes revisión de equipo, documentos finales e instalación por otro integrante. No servicios o Git automáticos. Plazo docente por confirmar;25/11 es histórico.
 
 ## Antecedentes del frontend EV2
 

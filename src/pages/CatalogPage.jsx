@@ -28,7 +28,7 @@ const PARAMETRO_CATEGORIA = 'categoria'
 const PARAMETRO_BUSQUEDA = 'q'
 
 function CatalogPage() {
-    const { addItem } = useCart()
+    const { addItem, canAdd = true } = useCart()
     // datos del catalogo que vienen de la api
     const { products, categories, status, reload } = useCatalog()
     const navigate = useNavigate()
@@ -87,6 +87,7 @@ function CatalogPage() {
             <ProductList
                 items={productos}
                 onAddToCart={addItem}
+                disabled={!canAdd}
                 emptyMessage={
                     products.length === 0
                         ? 'Por ahora no hay productos en el catálogo.'

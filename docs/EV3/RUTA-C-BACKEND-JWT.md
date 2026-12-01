@@ -1,6 +1,6 @@
 # HuertoHogar — Ruta C de Felipe, versión2
 
-> **Corte posterior autorizado:** [A+B+C local, UI adaptada y App real porproxy/Spring/MySQLtest/Edge verificada](APP-REAL-RESULTADOS.md).365frontend/79backend aprobados, build/lint correctos; recursos temporales cerrados. Pendiente carritoAPI/BD/V5 deB y entrega final deequipo, no rehacerC0–C4 o inventarC5. Avance posterior versionado localmente por autorización expresa, sinpush.
+> **Corte vigente autorizado:** [Carrito API/BD/V5/UI implementado por reasignación expresa a Felipe](CARRITO-RESULTADOS.md). **383 frontend/108 backend aprobados**, build375/lint correctos. Recursos cerrados, V1–V5 inmutables. Carrito resguardado en este commit local autorizado sobre a8c9ad40, sin push (ver `git log -1`); C4/merge/UI anteriores ya versionados. Pendientes revisión/documentos colectivos, no rehacer C0–C4 o inventar C5. Los cortes siguientes son históricos.
 
 **01/12/2026.** [C4 implementado/verificado](C4-RESULTADOS.md): authService/orderService yentregaA/B, módulos reales porVite/proxy/Edge.78backendaprobados; frontend327/6/333. UI/carritoB pendientes. [Entrega](ENTREGA-C4.md)+[arranque C2](ARRANQUE-C2.md).
 
@@ -8,7 +8,7 @@
 
 ## 1. Tu responsabilidad
 
-Entregar la base compartida, entorno MySQLlocal, Flyway, cuentas/JWT/cookies/CSRF, autorización, HTTP/proxy, Swagger y API de órdenes demo. B es dueño del carrito **también en backend**; A conserva su catálogo existente. No asumir el trabajo completo de A/B.
+Entregar la base compartida, entorno MySQLlocal, Flyway, cuentas/JWT/cookies/CSRF, autorización, HTTP/proxy, Swagger y API de órdenes demo. El carrito era de B también en backend; Felipe reasignó expresamente ese pendiente y ya se implementó. A conserva su catálogo; no asumir otros trabajos o toda la documentación de A/B por esta excepción.
 
 Cambios respecto de tu guía anterior:
 

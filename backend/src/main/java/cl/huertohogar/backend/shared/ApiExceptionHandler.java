@@ -19,6 +19,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class ApiExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
+    @ExceptionHandler(ApiProblem.class)
+    public ResponseEntity<ApiErrorResponse> dominio(ApiProblem error) {
+        return ResponseEntity.status(error.status()).body(new ApiErrorResponse(error.codigo(), error.getMessage()));
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiErrorResponse> respuestaHttp(ResponseStatusException error) {
         int status = error.getStatusCode().value();

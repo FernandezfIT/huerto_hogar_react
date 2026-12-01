@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 import { resetCsrfToken } from './services/httpClient'
+import { productosApi } from './test/fakeProductService'
 
 // Catálogo fixture de A. AuthProvider, servicios C4, HTTP/CSRF y vistas son reales;
 // fetch está simulado: estos tests NO acreditan cookies/servidor/BD/navegador real.
@@ -15,15 +16,37 @@ const accounts = {
 const warning = 'Órdenes de demostración; no generadas por compras en esta entrega.'
 const order = { id: 'DEMO-001', fecha: '2026-11-01T10:00:00Z', estado: 'DEMO', origen: 'DEMO', total: 2900, advertencia: warning }
 let api
+function cartFixture() {
+  const rows = api.carts.get(api.user.username) ?? new Map()
+  const lineas = [...rows.entries()].map(([id, cantidad]) => {
+    const producto = { ...productosApi.find(p => p.id === id) }, precioUnitario = producto.precioOferta ?? producto.precio
+    return { producto, cantidad, precioUnitario, subtotal: cantidad * precioUnitario, disponible: cantidad <= producto.stock }
+  })
+  return { lineas, totalUnidades: lineas.reduce((n, l) => n + l.cantidad, 0), total: lineas.reduce((n, l) => n + l.subtotal, 0), advertencias: [] }
+}
 function reply(body, status = 200) { return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }) }
 beforeEach(() => {
   localStorage.clear(); window.history.pushState({}, '', '/'); resetCsrfToken()
-  api = { user: null, meFailure: null, ordersFailure: null, logoutFailure: null }
+  api = { user: null, meFailure: null, ordersFailure: null, logoutFailure: null, carts: new Map() }
   vi.stubGlobal('fetch', vi.fn(async (url, options) => {
     const path = String(url)
     expect(options.credentials).toBe('same-origin'); expect(options.headers.Authorization).toBeUndefined()
     if (path === '/api/v1/auth/csrf') return reply({ token: 'csrf-fixture', headerName: 'X-XSRF-TOKEN' })
-    if (options.method === 'POST') expect(options.headers['X-XSRF-TOKEN']).toBe('csrf-fixture')
+    if (['POST', 'PUT', 'DELETE'].includes(options.method)) expect(options.headers['X-XSRF-TOKEN']).toBe('csrf-fixture')
+    if (path.startsWith('/api/v1/carrito')) {
+      if (!api.user) return reply({ codigo: 'NO_AUTENTICADO' }, 401)
+      if (!['ADMIN', 'CLIENTE'].includes(api.user.rol)) return reply({ codigo: 'ACCESO_DENEGADO' }, 403)
+      if (options.method === 'GET') return reply(cartFixture())
+      const payload = options.body ? JSON.parse(options.body) : null
+      const id = options.method === 'POST' ? payload.productoId : path.split('/').at(-1)
+      const product = productosApi.find(p => p.id === id)
+      const rows = api.carts.get(api.user.username) ?? new Map()
+      if (options.method === 'DELETE') { rows.delete(id); api.carts.set(api.user.username, rows); return reply(null, 204) }
+      if (!product || (options.method === 'PUT' && !rows.has(id))) return reply({ codigo: 'RECURSO_NO_ENCONTRADO' }, 404)
+      const quantity = payload.cantidad + (options.method === 'POST' ? rows.get(id) ?? 0 : 0)
+      if (quantity > product.stock) return reply({ codigo: 'STOCK_INSUFICIENTE' }, 409)
+      rows.set(id, quantity); api.carts.set(api.user.username, rows); return reply(cartFixture())
+    }
     if (path === '/api/v1/usuarios/me') return api.meFailure ? reply({ codigo: 'SERVICIO_NO_DISPONIBLE' }, api.meFailure)
       : api.user ? reply(api.user) : reply({ codigo: 'NO_AUTENTICADO' }, 401)
     if (path === '/api/v1/auth/login') {
@@ -67,12 +90,13 @@ test('carrito antiguo no se restaura en App ni se borra o migra al recargar', as
   const previous = JSON.stringify([{ id: 'FR001', cantidad: 9, precio: 123 }]); localStorage.setItem('huerto-hogar-cart', previous)
   api.user = accounts['cliente.demo']; window.history.pushState({}, '', '/carrito')
   const { unmount } = render(<App />)
-  expect(await screen.findByRole('heading', { name: /carrito pendiente/i })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: /carrito de compras/i })).toBeInTheDocument()
+  await screen.findByText('El carrito está vacío')
   expect(screen.queryByText('Manzanas Fuji')).not.toBeInTheDocument(); expect(localStorage.getItem('huerto-hogar-cart')).toBe(previous)
   unmount(); render(<App />)
-  await screen.findByRole('heading', { name: /carrito pendiente/i })
+  await screen.findByText('El carrito está vacío')
   expect(localStorage.getItem('huerto-hogar-cart')).toBe(previous)
-  expect(fetch.mock.calls.some(([url]) => String(url).includes('/api/v1/carrito'))).toBe(false)
+  expect(fetch.mock.calls.some(([url]) => String(url) === '/api/v1/carrito')).toBe(true)
 })
 test('catálogo -> detalle asíncrono -> agregar como invitado solicita login sin falso éxito', async () => {
   const user = userEvent.setup(); render(<App />)
@@ -161,14 +185,17 @@ test('403 de API órdenes permanece error de permisos, no logout o emptylist', a
   expect(screen.getByRole('link', { name: 'admin.demo' })).toBeInTheDocument()
   expect(screen.queryByText('No hay órdenes para mostrar.')).not.toBeInTheDocument()
 })
-test('Cliente agregando producto ve API pendiente, sin carrito local o petición de escritura ficticia', async () => {
+test('Cliente agrega mediante POST confirmado y ve el carrito servidor sin persistencia local', async () => {
   api.user = accounts['cliente.demo']; window.history.pushState({}, '', '/catalogo'); const user = userEvent.setup(); render(<App />)
   await screen.findByRole('link', { name: 'cliente.demo' })
   await user.click((await screen.findAllByRole('button', { name: /agregar.*al carrito/i }))[0])
-  expect(await screen.findByRole('heading', { name: /carrito pendiente/i })).toBeInTheDocument()
-  expect(screen.getByText(/no se ha añadido ningún producto/i)).toBeInTheDocument()
+  await user.click(await screen.findByRole('link', { name: /carrito\s*1/i }))
+  await screen.findByRole('heading', { name: /carrito de compras/i })
+  expect(screen.getByText('Manzanas Fuji')).toBeInTheDocument()
+  expect(screen.getByText(/total orientativo/i)).toHaveTextContent('$990')
   expect(localStorage.getItem('huerto-hogar-cart')).toBeNull()
-  expect(fetch.mock.calls.some(([, options]) => options.method !== 'GET')).toBe(false)
+  const writes = fetch.mock.calls.filter(([url, options]) => String(url) === '/api/v1/carrito/lineas' && options.method === 'POST')
+  expect(writes).toHaveLength(1); expect(JSON.parse(writes[0][1].body)).toEqual({ productoId: 'FR001', cantidad: 1 })
 })
 test('401 posterior al recuperar foco retira perfil protegido y confirma invitado', async () => {
   api.user = accounts['admin.demo']; window.history.pushState({}, '', '/perfil'); render(<App />)
